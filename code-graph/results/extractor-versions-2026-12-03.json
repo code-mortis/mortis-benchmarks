@@ -1,0 +1,460 @@
+{
+  "evidence": "offline_deterministic",
+  "question": "Do parser images differ only by absolute Python import resolution?",
+  "timed_region": "transport.extract: Docker container start, parsing, JSON transfer and host validation",
+  "engine": {
+    "revision": "8c72d81ebc8c0cec9c425be5e2c4204e23b8ceef",
+    "working_tree": false
+  },
+  "harness_sha256": "53b9f0e9920d7255bdfa22dc3c32a2efed26e49909db2827eb5ec835424e1bcb",
+  "images": {
+    "mortis-engine-parser:0.1.3": "sha256:9a51baf23bf58bc9c59445d97413f64b223cd461775b4b6b938eeafea7cc0538",
+    "mortis-engine-parser:0.1.4": "sha256:d91132f6f85a33b72e37d1dd0a815eebf47e030ac1f8a48a2167d57c4231af7e"
+  },
+  "samples_per_arm": 3,
+  "environment": {
+    "python": "3.15.2",
+    "pydantic": "2.14.4",
+    "machine": "arm64",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpus": 12,
+    "docker": "29.8.2"
+  },
+  "corpora": [
+    {
+      "corpus": "synthetic-depth-32",
+      "commit": "407ae45597c49ab0793ebb59c5d8642abe01ceae",
+      "files": 33,
+      "admitted": 33,
+      "admitted_python": 33,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 0.25378883400117047,
+          "min": 0.24360358400008408,
+          "max": 0.5437734160004766
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 0.2599842499985243,
+          "min": 0.25691241700405953,
+          "max": 0.27518366699951
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "c7adae2ee1c652fdc4102690836664028d9d7b04150508a69caef80c0e127826",
+        "mortis-engine-parser:0.1.4": "975c1aa62c026ecc6608245a642bd559f67455cadeae572114ebf76c7dc88516"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "parsed": 33
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "new_absolute_path": 1,
+          "unchanged_unresolved": 1
+        },
+        "absolute_samples": [
+          {
+            "file": "main.py",
+            "specifier": "p0.p1.p2.p3.p4.p5.p6.p7.p8.p9.p10.p11.p12.p13.p14.p15.p16.p17.p18.p19.p20.p21.p22.p23.p24.p25.p26.p27.p28.p29.p30.leaf",
+            "target": "p0/p1/p2/p3/p4/p5/p6/p7/p8/p9/p10/p11/p12/p13/p14/p15/p16/p17/p18/p19/p20/p21/p22/p23/p24/p25/p26/p27/p28/p29/p30/leaf.py"
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "synthetic-depth-33",
+      "commit": "40a7dce2f46c1cdb42b67e68dd9a8d441562e5a6",
+      "files": 34,
+      "admitted": 34,
+      "admitted_python": 34,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 0.2451275830026134,
+          "min": 0.215652750004665,
+          "max": 0.27268650000041816
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 0.22757370799808996,
+          "min": 0.22708841700659832,
+          "max": 0.22774075000052107
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "8e1de89af210519a9cf60f1fa6539d099d3b00607d75692659228e1307e7918b",
+        "mortis-engine-parser:0.1.4": "ab766f8c8d59453f9f70a6ee185e0f99c1c20bd9a390d822114c59e218c609de"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "parsed": 34
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "unchanged_unresolved": 2
+        },
+        "absolute_samples": []
+      }
+    },
+    {
+      "corpus": "code-mortis",
+      "commit": "5e41fb4473a1ea1158152ff1e89f23b5b483a503",
+      "files": 618,
+      "admitted": 456,
+      "admitted_python": 306,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 2.0910113749996526,
+          "min": 2.03304541700345,
+          "max": 2.1150590420002118
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 2.050639124994632,
+          "min": 2.0044686249966617,
+          "max": 2.085354458002257
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "2fc1fae020b5e49fdfea8c24bb6d27b911aab9bb8b405267df60d7084f4cd8f2",
+        "mortis-engine-parser:0.1.4": "be52a430c629abdc0fcccc59fc434a25d1c0d65ab6f80818d650354e1bbdc6ed"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "excluded": 41,
+        "parsed": 456,
+        "unsupported": 121
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "new_absolute_path": 1711,
+          "unchanged_relative_path": 526,
+          "unchanged_unresolved": 2054
+        },
+        "absolute_samples": [
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.core.access",
+            "target": "backend/code_mortis/core/access.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.core.config",
+            "target": "backend/code_mortis/core/config.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.core.db",
+            "target": "backend/code_mortis/core/db.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.core.security",
+            "target": "backend/code_mortis/core/security.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.integrations",
+            "target": "backend/code_mortis/integrations/__init__.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.models",
+            "target": "backend/code_mortis/models.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.api_tokens",
+            "target": "backend/code_mortis/api_tokens/__init__.py"
+          },
+          {
+            "file": "backend/code_mortis/api/dependencies.py",
+            "specifier": "code_mortis.api_tokens",
+            "target": "backend/code_mortis/api_tokens/__init__.py"
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "mortis-engine",
+      "commit": "8c72d81ebc8c0cec9c425be5e2c4204e23b8ceef",
+      "files": 171,
+      "admitted": 133,
+      "admitted_python": 133,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 0.6333184579998488,
+          "min": 0.6147132910045912,
+          "max": 0.6916357090012752
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 0.6497706660011318,
+          "min": 0.615914582995174,
+          "max": 0.6521728340012487
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "ebc90bbc3252267238b44968a0addb9fc7a7c58404f654553441f1d38dc54cd3",
+        "mortis-engine-parser:0.1.4": "d3e7312e159bd051f370c9a4330aea4b35176c81827f862bb4df9aa8611574a1"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "excluded": 9,
+        "parsed": 133,
+        "unsupported": 29
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "new_absolute_path": 345,
+          "unchanged_relative_path": 183,
+          "unchanged_unresolved": 581
+        },
+        "absolute_samples": [
+          {
+            "file": "scripts/measure_full_tree_source.py",
+            "specifier": "mortis_engine",
+            "target": "src/mortis_engine/__init__.py"
+          },
+          {
+            "file": "scripts/measure_full_tree_source.py",
+            "specifier": "mortis_engine.review",
+            "target": "src/mortis_engine/review/__init__.py"
+          },
+          {
+            "file": "src/mortis_engine/__main__.py",
+            "specifier": "mortis_engine.cli",
+            "target": "src/mortis_engine/cli/__init__.py"
+          },
+          {
+            "file": "src/mortis_engine/cli/__init__.py",
+            "specifier": "mortis_engine",
+            "target": "src/mortis_engine/__init__.py"
+          },
+          {
+            "file": "src/mortis_engine/cli/__init__.py",
+            "specifier": "mortis_engine.llm_http",
+            "target": "src/mortis_engine/llm_http.py"
+          },
+          {
+            "file": "src/mortis_engine/cli/analysis.py",
+            "specifier": "mortis_engine",
+            "target": "src/mortis_engine/__init__.py"
+          },
+          {
+            "file": "src/mortis_engine/cli/analysis.py",
+            "specifier": "mortis_engine.history",
+            "target": "src/mortis_engine/history.py"
+          },
+          {
+            "file": "src/mortis_engine/cli/analysis.py",
+            "specifier": "mortis_engine.review",
+            "target": "src/mortis_engine/review/__init__.py"
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "mortis-benchmarks",
+      "commit": "d2924d05debae25c0f1726e26c3840b981c57e37",
+      "files": 227,
+      "admitted": 74,
+      "admitted_python": 74,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 0.45697899999504443,
+          "min": 0.45158754200383555,
+          "max": 0.5121967090017279
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 0.4769308339964482,
+          "min": 0.46390149999933783,
+          "max": 0.5064657910043024
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "5b900381b2fdd6afa200613c5238341dfa5a5c521df196e7fea66d6283fcf0a5",
+        "mortis-engine-parser:0.1.4": "4556463f869e5e7eb82c476c95a42a6efbf2f458f94d29983764bfebed674a96"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "excluded": 3,
+        "parsed": 74,
+        "unsupported": 150
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "unchanged_unresolved": 748
+        },
+        "absolute_samples": []
+      }
+    },
+    {
+      "corpus": "django-starter-template",
+      "commit": "52b3ff1245bd156926f9ded50b440c5ad856ac45",
+      "files": 118,
+      "admitted": 45,
+      "admitted_python": 44,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 0.26562004200241063,
+          "min": 0.2330078329978278,
+          "max": 0.2673519580057473
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 0.2534909169989987,
+          "min": 0.24044804200093495,
+          "max": 0.26118695799959823
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "a331da5d4c94f446b6d901120598f56cbc5a86f1b7bf32814cfd4db7542400ff",
+        "mortis-engine-parser:0.1.4": "90c06c5efa5dbb1761cdb2e1228d556dc0931889508d7726adbfbae3437e10bb"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "excluded": 28,
+        "parsed": 45,
+        "unsupported": 45
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "new_absolute_path": 8,
+          "unchanged_relative_path": 15,
+          "unchanged_unresolved": 119
+        },
+        "absolute_samples": [
+          {
+            "file": "apps/core/management/commands/seed.py",
+            "specifier": "apps.users.models",
+            "target": "apps/users/models.py"
+          },
+          {
+            "file": "apps/core/tests/test_core_views.py",
+            "specifier": "apps.core.views",
+            "target": "apps/core/views.py"
+          },
+          {
+            "file": "apps/core/tests/test_middleware.py",
+            "specifier": "apps.core.middleware",
+            "target": "apps/core/middleware.py"
+          },
+          {
+            "file": "apps/core/tests/test_seed.py",
+            "specifier": "apps.users.models",
+            "target": "apps/users/models.py"
+          },
+          {
+            "file": "apps/users/schema.py",
+            "specifier": "apps.core.schema",
+            "target": "apps/core/schema.py"
+          },
+          {
+            "file": "apps/users/tests/test_login_view.py",
+            "specifier": "apps.users.models",
+            "target": "apps/users/models.py"
+          },
+          {
+            "file": "apps/users/tests/test_login_view.py",
+            "specifier": "apps.users.throttles",
+            "target": "apps/users/throttles.py"
+          },
+          {
+            "file": "apps/users/tests/test_login_view.py",
+            "specifier": "apps.users.throttles",
+            "target": "apps/users/throttles.py"
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "noodle",
+      "commit": "a6d21fb6a22be7b4df195cbbac0fd9bb30bab8a9",
+      "files": 1071,
+      "admitted": 662,
+      "admitted_python": 0,
+      "seconds": {
+        "mortis-engine-parser:0.1.3": {
+          "count": 3,
+          "median": 1.9984888330000103,
+          "min": 1.9524537920005969,
+          "max": 2.0008687089939485
+        },
+        "mortis-engine-parser:0.1.4": {
+          "count": 3,
+          "median": 1.9654614579994814,
+          "min": 1.9211728750015027,
+          "max": 1.9785534170005121
+        }
+      },
+      "errors": [],
+      "result_sha256": {
+        "mortis-engine-parser:0.1.3": "16b7514d94255ef91958208967e85fb0a3be461a18ce13d418bc22bd175ecc60",
+        "mortis-engine-parser:0.1.4": "9db782787dccb0358e5d3efe84e1cccb55f51dd2e55ae65331545f43d20f4e78"
+      },
+      "extractor_versions": [
+        "tree-sitter/0.27.0-mortis/9",
+        "tree-sitter/0.27.0-mortis/10"
+      ],
+      "file_status": {
+        "excluded": 163,
+        "parsed": 662,
+        "unsupported": 246
+      },
+      "comparison": {
+        "unexpected": [],
+        "unexpected_count": 0,
+        "imports": {
+          "unchanged_relative_path": 2870,
+          "unchanged_unresolved": 1640
+        },
+        "absolute_samples": []
+      }
+    }
+  ],
+  "passes": true
+}
