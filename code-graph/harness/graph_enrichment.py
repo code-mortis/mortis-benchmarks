@@ -16,7 +16,10 @@ from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from mortis_engine import code_graph
+try:  # Engine 0.1.10 moved enrichment out of the package root.
+    from mortis_engine.code_graph import enrichment as code_graph
+except ImportError:
+    from mortis_engine import code_graph
 from mortis_engine.code_graph.contracts import CodeGraphRequest, CodeGraphResult, blob_sha, source_lines
 from mortis_engine.code_graph.validation import validate_result
 
@@ -156,7 +159,11 @@ def snapshot(targets, assigned, statuses, extra_bytes):
     identifiers = json_bytes(manifest)
     commit = hashlib.sha1(identifiers).hexdigest()
     plan = SimpleNamespace(head_sha=commit, units=[SimpleNamespace(path=path) for path in sorted(assigned)])
-    request = CodeGraphRequest(repository_id=1, commit_sha=commit, policy_digest=sha(identifiers), files=manifest)
+    # Pin the version when comparing checkouts whose default extractor versions differ.
+    pinned = {"extractor_version": os.environ["GRAPH_FIXTURE_EXTRACTOR_VERSION"]} if os.environ.get(
+        "GRAPH_FIXTURE_EXTRACTOR_VERSION") else {}
+    request = CodeGraphRequest(repository_id=1, commit_sha=commit, policy_digest=sha(identifiers), files=manifest,
+                               **pinned)
     result = CodeGraphResult(
         **request.model_dump(exclude={"files"}), files=file_results, imports=imports
     )

@@ -33,7 +33,7 @@ def worker(checkout):
         workload,
     )
 
-    source = checkout / "src/mortis_engine/code_graph/__init__.py"
+    source = checkout / "src/mortis_engine/code_graph" / Path(code_graph.__file__).name
     if source.resolve() != Path(code_graph.__file__).resolve():
         raise ValueError("Loaded graph enrichment from outside the selected Engine checkout")
 
@@ -63,7 +63,8 @@ def worker(checkout):
         },
         "host": {**hardware(), "git": git(checkout, "--version").decode().strip(), "os_release": platform.release()},
         "fixture_harness_sha256": sha(Path(__file__).with_name("graph_enrichment.py").read_bytes()),
-        "protocol": {"workloads": list(WORKLOADS), "warmups": WARMUPS, "samples": SAMPLES},
+        "protocol": {"workloads": list(WORKLOADS), "warmups": WARMUPS, "samples": SAMPLES,
+                     "fixture_extractor_version": os.environ.get("GRAPH_FIXTURE_EXTRACTOR_VERSION")},
         "controls": verify_controls(vars(code_graph).copy()),
     })
     for line in sys.stdin:

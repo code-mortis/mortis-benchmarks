@@ -59,3 +59,21 @@ mkdir -p .local
 The runner defaults to each checkout's `.venv/bin/python`. Worktrees with identical locked dependencies can share a development environment by specifying that interpreter for both `--baseline-python` and `--candidate-python`. Use `--check-fixtures-only` for an untimed preflight.
 
 The comparison uses the workloads, timing and thresholds from the [graph enrichment protocol](harness/graph_enrichment_protocol.md). Each checkout runs in a persistent Python worker with two warm-up and nine measured calls per workload. Calls alternate across workers, and each measured response must match the baseline byte for byte. The JSON records both source revisions, hashes of tracked and untracked changes under `src/mortis_engine`, `pyproject.toml` and `uv.lock`, individual timings, failures and separate Python allocation measurements.
+
+The enrichment fixture uses each checkout's default extractor version. When the two checkouts have different defaults, set `GRAPH_FIXTURE_EXTRACTOR_VERSION` to a version that both accept, for example `tree-sitter/0.27.0-mortis/9`. The JSON records the pinned value under `protocol`.
+
+## Compare two Engine parser images
+
+The extractor comparison sends the same committed files to two locally built Engine parser images. It records the time of each `transport.extract` call and classifies every difference between the two results. The timed region includes Docker container start, parsing, JSON transfer and host validation. The comparison passes only when the sole differences are unresolved imports that the candidate resolves to an existing Python file with `absolute_path` provenance.
+
+Build both images first. Then run this command from the benchmark checkout with the candidate Engine development environment.
+
+```sh
+mkdir -p .local
+PYTHONPATH="../mortis-engine/src" ../mortis-engine/.venv/bin/python -B code-graph/harness/extractor_versions.py \
+  --baseline-image mortis-engine-parser:0.1.3 --candidate-image mortis-engine-parser:0.1.4 \
+  --synthetic-depth 32 --synthetic-depth 33 --repo ../code-mortis --repo ../mortis-engine \
+  --output .local/extractor-versions.json
+```
+
+Each `--repo` reads the checkout's HEAD with the maximum indexed limits. Each `--synthetic-depth` adds a generated package chain with one absolute import of its deepest module. Version 10 resolves 32 module parts and leaves 33 parts unresolved.

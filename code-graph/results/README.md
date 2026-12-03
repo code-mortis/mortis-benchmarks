@@ -53,3 +53,25 @@ Peak traced Python allocations were 64,928 bytes for both single-path arms. With
 ### Graph enrichment after caller coverage fixes · November 26, 2026
 
 The [offline component rerun](graph-enrichment-caller-fixes-2026-11-26.json) measured the repaired working tree at `277ae12` against v0.1.7 using nine samples per arm and workload. All 72 timed calls passed output parity and all four workload thresholds passed. With 1,000 assigned paths the median fell from 1491.69 ms to 6.64 ms.
+
+## Shared extractor, Phase 1 · December 3, 2026
+
+Engine `8c72d81` (version 10, image 0.1.4) adds absolute Python import resolution. It was compared with v0.1.9 `c723a41` (version 9, image 0.1.3). All checks are offline. No provider was called.
+
+[Extractor comparison](extractor-versions-2026-12-03.json). Three alternating runs per image and corpus produced deterministic results. Every difference was a new `absolute_path` import to an existing Python file. All other facts were identical.
+
+| Corpus | Admitted files | Python | Image 0.1.3 median | Image 0.1.4 median | New absolute imports |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Synthetic, 32 module parts | 33 | 33 | 0.254 s | 0.260 s | 1 |
+| Synthetic, 33 module parts | 34 | 34 | 0.245 s | 0.228 s | 0 |
+| Code Mortis `5e41fb4` | 456 | 306 | 2.091 s | 2.051 s | 1,711 |
+| Mortis Engine `8c72d81` | 133 | 133 | 0.633 s | 0.650 s | 345 |
+| Mortis Benchmarks `d2924d0` | 74 | 74 | 0.457 s | 0.477 s | 0 |
+| Django starter template `52b3ff1` | 45 | 44 | 0.266 s | 0.253 s | 8 |
+| Noodle `a6d21fb` | 662 | 0 | 1.998 s | 1.965 s | 0 |
+
+The 33-part corpus confirms the depth bound in the parser container. A manual check found that every new target path matches its dotted module under the `backend/`, `src/`, `tests/` or repository root. No resolved specifier has a standard-library name.
+
+[Enrichment comparison](graph-enrichment-shared-extractor-2026-12-03.json). The fixture was pinned to version 9 for both arms. All 72 timed calls produced byte-identical output with no errors, and the medians stayed within 2%. Peak traced Python allocations were identical. The run reports `passes: false` only because the protocol's thresholds require the 25% speedup of the November optimization. This change does not target speed.
+
+With real Docker parsing, review enrichment of Code Mortis, Mortis Engine and a synthetic repository returned identical supporting source from both images. The review context therefore still uses only relative-file imports. The scripted review replay and the Python caller checks matched their recorded outcomes. Real model quality, billing and latency remain unmeasured.
