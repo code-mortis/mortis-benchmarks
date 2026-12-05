@@ -10,7 +10,7 @@ The score is a self-published run of the public harness. It is not an official l
 2. `fetch` fetches those commits into one plain repository per source repository under `.local/martian/repos/`. It never checks out or runs repository code.
 3. `preview` runs `mortis review --preview` on each case with temporary configuration and state. It needs no connection.
 4. `run` reviews each case through the selected shared connection. It refuses to start without `--authorized-live`. Engine flags are frozen in [`harness/protocol.json`](harness/protocol.json).
-5. `adapt` adds one `mortis` review per PR to a judge working copy of `benchmark_data.json`. Each comment body is the `content` of one report finding. The optional `mortis-all-candidates` arm adds every assessed candidate, including rejected ones. Use it only as a diagnostic.
+5. `adapt` adds one `mortis` review per PR to a judge working copy of `benchmark_data.json`. Each comment body is the `content` of one report finding. The optional `mortis-all-candidates` arm adds every assessed candidate, including rejected ones. Use it only as a diagnostic. `--tool` adds a later run under its own name, so earlier judged rows stay unchanged.
 6. The unmodified Martian pipeline extracts, deduplicates and judges the Mortis comments.
 7. `score` applies the Martian profile arithmetic (Strict, Core, All; F1 and F2) to Mortis and to the committed reference evaluations of the same judge.
 

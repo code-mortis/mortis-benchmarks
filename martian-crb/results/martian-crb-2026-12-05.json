@@ -1,0 +1,3952 @@
+{
+  "date": "2026-12-05",
+  "engine": {
+    "flags": [
+      "--effort",
+      "high",
+      "--max-files",
+      "0",
+      "--concurrency",
+      "4",
+      "--no-incremental",
+      "--no-skip-unchanged",
+      "--progress"
+    ],
+    "revision": "7e701d2d46717841ad7ed2f6bee335bbaeee6534",
+    "version": "mortis 0.1.11",
+    "run_note": "Reviews were produced with Engine afce86f (mortis-pr-prompt/v3 discovery) plus the harness assessment variant L (--assessment-variant L), applied in memory. Engine 7e701d2 contains the same assessment text and also 12e489f (one repair of an unparsable discovery result), which was not active during the run."
+  },
+  "evidence": "live engine run (Muse Spark via opencode-go, label assess-L-2026-12-05), live LLM judge; only tool mortis-v3-l was judged in this pass, the other tools reuse their 2026-12-04 same-judge evaluations",
+  "harness": {
+    "revision": "5938fa5a999f248e2bdeed759f529a4362000a02",
+    "working_tree_changes": false
+  },
+  "inputs": {
+    "cases": 50,
+    "manifest_sha256": "ec464291aacdd87f562edf0680bfa913f2018100b555dd7a083da0ed05d26b96",
+    "martian_commit": "23a35d0d64f7de5a68e5679da08414e0edacea9b",
+    "martian_repo": "https://github.com/withmartian/code-review-benchmark.git"
+  },
+  "judge": {
+    "evaluations_sha256": "2889e62fb6c49cc4a9d792c69274342122e2aa420d4a855e4d33265ec8dc984d",
+    "model": "claude-opus-4-6",
+    "note": "Opus 4.5 (the published default judge) is not available to the run's API organization. Opus 4.6 accepts the unmodified judge requests, including temperature 0. The rejudged tools give a same-judge comparison; the published Opus 4.5 scores show the judge shift.",
+    "published_reference_dir": "anthropic_claude-opus-4-5-20251101",
+    "rejudged_tools": [
+      "qodo-extended-v2",
+      "cubic-v2",
+      "augment",
+      "greptile-v4-1",
+      "coderabbit",
+      "kodus-v2",
+      "claude-code"
+    ],
+    "steps": [
+      "step2_extract_comments",
+      "step2_5_dedup_candidates",
+      "step3_judge_comments"
+    ]
+  },
+  "per_pr": {
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/1": {
+      "mortis": {
+        "fn": 2,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.75,
+        "recall": 0.75,
+        "total_candidates": 4,
+        "tp": 3
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/10": {
+      "mortis": {
+        "fn": 4,
+        "fp": 1,
+        "precision": 0.6,
+        "recall": 0.42857142857142855,
+        "total_candidates": 5,
+        "tp": 3
+      },
+      "mortis-all-candidates": {
+        "fn": 4,
+        "fp": 1,
+        "precision": 0.6,
+        "recall": 0.42857142857142855,
+        "total_candidates": 5,
+        "tp": 3
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 1,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "total_candidates": 6,
+        "tp": 5
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/2": {
+      "mortis": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 3,
+        "precision": 0.25,
+        "recall": 0.5,
+        "total_candidates": 4,
+        "tp": 1
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/3": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 1,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.42857142857142855,
+        "recall": 1.0,
+        "total_candidates": 7,
+        "tp": 3
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/4": {
+      "mortis": {
+        "fn": 7,
+        "fp": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.125,
+        "total_candidates": 3,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 6,
+        "fp": 2,
+        "precision": 0.5,
+        "recall": 0.25,
+        "total_candidates": 4,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 5,
+        "fp": 9,
+        "precision": 0.25,
+        "recall": 0.375,
+        "total_candidates": 12,
+        "tp": 3
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/5": {
+      "mortis": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 1,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "total_candidates": 2,
+        "tp": 1
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/6": {
+      "mortis": {
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "total_candidates": 2,
+        "tp": 1
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/7": {
+      "mortis": {
+        "fn": 5,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 5,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 5,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/8": {
+      "mortis": {
+        "fn": 5,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.16666666666666666,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 4,
+        "fp": 1,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "total_candidates": 4,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 1,
+        "precision": 0.75,
+        "recall": 0.5,
+        "total_candidates": 4,
+        "tp": 3
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/9": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/keycloak-greptile/pull/1": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/1": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.4,
+        "recall": 0.5,
+        "total_candidates": 5,
+        "tp": 2
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/2": {
+      "mortis": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.6,
+        "recall": 0.75,
+        "total_candidates": 5,
+        "tp": 3
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.6,
+        "recall": 0.75,
+        "total_candidates": 5,
+        "tp": 3
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.6,
+        "recall": 0.75,
+        "total_candidates": 5,
+        "tp": 3
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/3": {
+      "mortis": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "total_candidates": 3,
+        "tp": 2
+      }
+    },
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/5": {
+      "mortis": {
+        "fn": 3,
+        "fp": 1,
+        "precision": 0.75,
+        "recall": 0.5,
+        "total_candidates": 4,
+        "tp": 3
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 1,
+        "precision": 0.75,
+        "recall": 0.5,
+        "total_candidates": 4,
+        "tp": 3
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 6,
+        "precision": 0.36363636363636365,
+        "recall": 0.6666666666666666,
+        "total_candidates": 11,
+        "tp": 4
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/10600": {
+      "mortis": {
+        "fn": 5,
+        "fp": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 4,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 5,
+        "fp": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 4,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 5,
+        "precision": 0.2857142857142857,
+        "recall": 0.4,
+        "total_candidates": 7,
+        "tp": 2
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/10967": {
+      "mortis": {
+        "fn": 3,
+        "fp": 2,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 6,
+        "tp": 3
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 2,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 6,
+        "tp": 3
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 7,
+        "precision": 0.2727272727272727,
+        "recall": 0.5,
+        "total_candidates": 11,
+        "tp": 3
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/11059": {
+      "mortis": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.7272727272727273,
+        "recall": 0.8888888888888888,
+        "total_candidates": 11,
+        "tp": 8
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.7272727272727273,
+        "recall": 0.8888888888888888,
+        "total_candidates": 11,
+        "tp": 8
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.5714285714285714,
+        "recall": 0.8888888888888888,
+        "total_candidates": 14,
+        "tp": 8
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/14740": {
+      "mortis": {
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.5,
+        "recall": 0.6666666666666666,
+        "total_candidates": 8,
+        "tp": 4
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.5,
+        "recall": 0.6666666666666666,
+        "total_candidates": 8,
+        "tp": 4
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 3,
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "total_candidates": 8,
+        "tp": 5
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/14943": {
+      "mortis": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "total_candidates": 2,
+        "tp": 2
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/22345": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/22532": {
+      "mortis": {
+        "fn": 3,
+        "fp": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "total_candidates": 3,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "total_candidates": 3,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.6,
+        "recall": 0.75,
+        "total_candidates": 5,
+        "tp": 3
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/7232": {
+      "mortis": {
+        "fn": 1,
+        "fp": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.6666666666666666,
+        "total_candidates": 6,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 5,
+        "precision": 0.2857142857142857,
+        "recall": 0.6666666666666666,
+        "total_candidates": 7,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.6666666666666666,
+        "total_candidates": 6,
+        "tp": 2
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/8087": {
+      "mortis": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "total_candidates": 6,
+        "tp": 2
+      }
+    },
+    "https://github.com/calcom/cal.com/pull/8330": {
+      "mortis": {
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 2,
+        "precision": 0.4,
+        "recall": 1.0,
+        "total_candidates": 5,
+        "tp": 2
+      }
+    },
+    "https://github.com/getsentry/sentry/pull/67876": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.3333333333333333,
+        "total_candidates": 3,
+        "tp": 1
+      }
+    },
+    "https://github.com/getsentry/sentry/pull/77754": {
+      "mortis": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.25,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.25,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "total_candidates": 1,
+        "tp": 1
+      }
+    },
+    "https://github.com/getsentry/sentry/pull/80168": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      }
+    },
+    "https://github.com/getsentry/sentry/pull/80528": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/getsentry/sentry/pull/93824": {
+      "mortis": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.4,
+        "total_candidates": 2,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.4,
+        "total_candidates": 2,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 2,
+        "precision": 0.5,
+        "recall": 0.4,
+        "total_candidates": 4,
+        "tp": 2
+      }
+    },
+    "https://github.com/getsentry/sentry/pull/95633": {
+      "mortis": {
+        "fn": 2,
+        "fp": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 2,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 3,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 3,
+        "tp": 0
+      }
+    },
+    "https://github.com/grafana/grafana/pull/103633": {
+      "mortis": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "total_candidates": 2,
+        "tp": 1
+      }
+    },
+    "https://github.com/grafana/grafana/pull/106778": {
+      "mortis": {
+        "fn": 0,
+        "fp": 2,
+        "precision": 0.5,
+        "recall": 1.0,
+        "total_candidates": 4,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 0,
+        "fp": 2,
+        "precision": 0.5,
+        "recall": 1.0,
+        "total_candidates": 4,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 4,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "total_candidates": 6,
+        "tp": 2
+      }
+    },
+    "https://github.com/grafana/grafana/pull/107534": {
+      "mortis": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 1,
+        "tp": 0
+      }
+    },
+    "https://github.com/grafana/grafana/pull/76186": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "total_candidates": 2,
+        "tp": 2
+      }
+    },
+    "https://github.com/grafana/grafana/pull/79265": {
+      "mortis": {
+        "fn": 4,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.2,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 4,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.2,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.4,
+        "total_candidates": 2,
+        "tp": 2
+      }
+    },
+    "https://github.com/grafana/grafana/pull/80329": {
+      "mortis": {
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.25,
+        "recall": 0.5,
+        "total_candidates": 4,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.4,
+        "recall": 1.0,
+        "total_candidates": 5,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.2,
+        "recall": 0.5,
+        "total_candidates": 5,
+        "tp": 1
+      }
+    },
+    "https://github.com/grafana/grafana/pull/90045": {
+      "mortis": {
+        "fn": 2,
+        "fp": 4,
+        "precision": 0.2,
+        "recall": 0.3333333333333333,
+        "total_candidates": 5,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 4,
+        "precision": 0.2,
+        "recall": 0.3333333333333333,
+        "total_candidates": 5,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 6,
+        "precision": 0.25,
+        "recall": 0.6666666666666666,
+        "total_candidates": 8,
+        "tp": 2
+      }
+    },
+    "https://github.com/grafana/grafana/pull/90939": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "total_candidates": 3,
+        "tp": 2
+      }
+    },
+    "https://github.com/grafana/grafana/pull/94942": {
+      "mortis": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.4,
+        "recall": 1.0,
+        "total_candidates": 5,
+        "tp": 2
+      }
+    },
+    "https://github.com/grafana/grafana/pull/97529": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "total_candidates": 1,
+        "tp": 1
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/32918": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/33832": {
+      "mortis": {
+        "fn": 4,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 4,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.42857142857142855,
+        "recall": 0.75,
+        "total_candidates": 7,
+        "tp": 3
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/36880": {
+      "mortis": {
+        "fn": 5,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 4,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.2,
+        "total_candidates": 1,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 5,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/36882": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/37038": {
+      "mortis": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 1,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "total_candidates": 3,
+        "tp": 2
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/37429": {
+      "mortis": {
+        "fn": 3,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.4,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.4,
+        "total_candidates": 3,
+        "tp": 2
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.4,
+        "total_candidates": 6,
+        "tp": 2
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/37634": {
+      "mortis": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.25,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-all-candidates": {
+        "fn": 3,
+        "fp": 0,
+        "precision": 0.5,
+        "recall": 0.25,
+        "total_candidates": 2,
+        "tp": 1
+      },
+      "mortis-v3-l": {
+        "fn": 3,
+        "fp": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "total_candidates": 3,
+        "tp": 1
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/38446": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 3,
+        "tp": 0
+      }
+    },
+    "https://github.com/keycloak/keycloak/pull/40940": {
+      "mortis": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-all-candidates": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      },
+      "mortis-v3-l": {
+        "fn": 2,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "total_candidates": 0,
+        "tp": 0
+      }
+    }
+  },
+  "runs": [
+    {
+      "candidates": 7,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 2,
+      "findings": 4,
+      "id": "ai-code-review-evaluation__discourse-graphite__1",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "846f4ba18f4473f5a49534d3ef46c40051adec5a81bdc3dda15d7d1c5761e30e",
+      "requests": 23,
+      "requests_by_stage": {
+        "analysis": 8,
+        "assessment": 14,
+        "summary": 1
+      },
+      "run_id": "44b9be701d3b4103a85fd086e6033d78",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 28883,
+        "input": 254372,
+        "output": 137936,
+        "reasoning": 121993
+      },
+      "total_tokens": 392308,
+      "wall_seconds": 808.6,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 6,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 20,
+        "failed": 0,
+        "reused": 0,
+        "selected": 20,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 16,
+      "exit": 2,
+      "findings": 5,
+      "id": "ai-code-review-evaluation__discourse-graphite__10",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "5a1fdcaa04d4d1b2411697d96806e21b31fd8897499e11ea29f8a7dc21b0bffe",
+      "requests": 25,
+      "requests_by_stage": {
+        "analysis": 17,
+        "assessment": 7,
+        "summary": 1
+      },
+      "run_id": "c06c0c3d1a944ef087d26b95615863de",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 228202,
+        "input": 451605,
+        "output": 63338,
+        "reasoning": 54234
+      },
+      "total_tokens": 514943,
+      "wall_seconds": 274.1,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 6,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 10,
+        "failed": 0,
+        "reused": 0,
+        "selected": 10,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 8,
+      "exit": 2,
+      "findings": 3,
+      "id": "ai-code-review-evaluation__discourse-graphite__2",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "6ff40d35757b130153bea62fd6980e7db9326207f741658e3eed63bdeccd8e8d",
+      "requests": 29,
+      "requests_by_stage": {
+        "analysis": 17,
+        "assessment": 11,
+        "summary": 1
+      },
+      "run_id": "f59c323ba23c4fdbaa7d701cc3e4c272",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 234090,
+        "input": 643045,
+        "output": 97858,
+        "reasoning": 86280
+      },
+      "total_tokens": 740903,
+      "wall_seconds": 424.9,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 7,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 8,
+        "failed": 0,
+        "reused": 0,
+        "selected": 8,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 2,
+      "findings": 4,
+      "id": "ai-code-review-evaluation__discourse-graphite__3",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "66344cddf12fc9c138502de53afe439d68e0d998dfd2a6fbb68fca822d292677",
+      "requests": 22,
+      "requests_by_stage": {
+        "analysis": 6,
+        "assessment": 15,
+        "summary": 1
+      },
+      "run_id": "3fe13113a377434c9a771a5616679e4a",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 71492,
+        "input": 284062,
+        "output": 103559,
+        "reasoning": 90214
+      },
+      "total_tokens": 387621,
+      "wall_seconds": 523.0,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 14,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 19,
+        "failed": 0,
+        "reused": 0,
+        "selected": 19,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 9,
+      "exit": 0,
+      "findings": 8,
+      "id": "ai-code-review-evaluation__discourse-graphite__4",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "a669a0236f5ee69a682155fc2f58ded1c8f21cb9c61822698c98d19bd4622028",
+      "requests": 33,
+      "requests_by_stage": {
+        "analysis": 9,
+        "assessment": 23,
+        "summary": 1
+      },
+      "run_id": "501ca8cb6e5147818192dc56ca94c465",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 107814,
+        "input": 495877,
+        "output": 167718,
+        "reasoning": 144210
+      },
+      "total_tokens": 663595,
+      "wall_seconds": 716.0,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 5,
+        "failed": 0,
+        "reused": 0,
+        "selected": 5,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 2,
+      "id": "ai-code-review-evaluation__discourse-graphite__5",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "c667bf13bb7190a799ecf4efec7a8d7744d6e10ea0e86bdf13fcfdc815598afd",
+      "requests": 6,
+      "requests_by_stage": {
+        "analysis": 3,
+        "assessment": 2,
+        "summary": 1
+      },
+      "run_id": "4da5418e4cc8482997bc967e13afb099",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 25442,
+        "input": 50258,
+        "output": 39298,
+        "reasoning": 36460
+      },
+      "total_tokens": 89556,
+      "wall_seconds": 345.7,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 2,
+        "failed": 0,
+        "reused": 0,
+        "selected": 2,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 3,
+      "exit": 0,
+      "findings": 2,
+      "id": "ai-code-review-evaluation__discourse-graphite__6",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "bd9971a860adad566e84eb065b8e32e4d035c068b667180eb7683741a0baf8f4",
+      "requests": 7,
+      "requests_by_stage": {
+        "analysis": 4,
+        "assessment": 2,
+        "summary": 1
+      },
+      "run_id": "22396600a5c4461c8131338982376a00",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 23876,
+        "input": 49650,
+        "output": 37551,
+        "reasoning": 34273
+      },
+      "total_tokens": 87201,
+      "wall_seconds": 354.1,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 32,
+        "failed": 0,
+        "reused": 0,
+        "selected": 32,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 0,
+      "id": "ai-code-review-evaluation__discourse-graphite__7",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "6163d6414c0d5701b2ba8ea8a472dcbe839174ae73e042956dd6426c3131013c",
+      "requests": 5,
+      "requests_by_stage": {
+        "analysis": 4,
+        "summary": 1
+      },
+      "run_id": "9abc0ce3c4fa428da49ac2ace48648ce",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 47074,
+        "input": 138877,
+        "output": 19992,
+        "reasoning": 17416
+      },
+      "total_tokens": 158869,
+      "wall_seconds": 80.8,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 8,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 12,
+        "failed": 0,
+        "reused": 0,
+        "selected": 12,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 4,
+      "exit": 0,
+      "findings": 4,
+      "id": "ai-code-review-evaluation__discourse-graphite__8",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "17f116736f8294d4a1b7e8c788b3d0658087e2a7f6911f23cc3205d9e63a2d23",
+      "requests": 22,
+      "requests_by_stage": {
+        "analysis": 10,
+        "assessment": 11,
+        "summary": 1
+      },
+      "run_id": "19c61fbe20d24ddcba0d4ca9b8a159a4",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 107927,
+        "input": 304436,
+        "output": 88589,
+        "reasoning": 78098
+      },
+      "total_tokens": 393025,
+      "wall_seconds": 346.2,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 6,
+        "failed": 0,
+        "reused": 0,
+        "selected": 6,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 0,
+      "id": "ai-code-review-evaluation__discourse-graphite__9",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "cd13dfebaab85a5039f50233cae8bd55675fcea460ee5d51ed4d5afa8eb0e4c2",
+      "requests": 2,
+      "requests_by_stage": {
+        "analysis": 1,
+        "summary": 1
+      },
+      "run_id": "6f0c6bdf259b4069adaa46716d833830",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 0,
+        "input": 12990,
+        "output": 8209,
+        "reasoning": 7423
+      },
+      "total_tokens": 21199,
+      "wall_seconds": 67.3,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 5,
+        "failed": 0,
+        "reused": 0,
+        "selected": 5,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 4,
+      "exit": 0,
+      "findings": 0,
+      "id": "ai-code-review-evaluation__keycloak-greptile__1",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "b9bc6b73ce1867461b4ed5c012077ef9d3c8ba7965b308c7465a03dd2ac17347",
+      "requests": 6,
+      "requests_by_stage": {
+        "analysis": 5,
+        "summary": 1
+      },
+      "run_id": "346ca3c6657045338d1750b2d6098c5e",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 45395,
+        "input": 78544,
+        "output": 16222,
+        "reasoning": 14775
+      },
+      "total_tokens": 94766,
+      "wall_seconds": 138.6,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 5,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 4,
+      "id": "ai-code-review-evaluation__sentry-greptile__1",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "5a50745f00c852c197ee72df8ec8d7ee2295b5958240e845fbbe74338349b701",
+      "requests": 16,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 10,
+        "summary": 1
+      },
+      "run_id": "fb5abf664c284b379887410047faf690",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 48836,
+        "input": 349239,
+        "output": 97661,
+        "reasoning": 86210
+      },
+      "total_tokens": 446900,
+      "wall_seconds": 819.4,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 9,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 6,
+        "failed": 0,
+        "reused": 0,
+        "selected": 6,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 3,
+      "exit": 2,
+      "findings": 4,
+      "id": "ai-code-review-evaluation__sentry-greptile__2",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "537c4e4655560a9a0dec80f21e687aa4ec0a5a1c42c97dbae69189d95bf09790",
+      "requests": 23,
+      "requests_by_stage": {
+        "analysis": 2,
+        "assessment": 20,
+        "summary": 1
+      },
+      "run_id": "d5be0dc14bb445d98d22bcf0ed63cf8d",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 25585,
+        "input": 382746,
+        "output": 130440,
+        "reasoning": 112401
+      },
+      "total_tokens": 513186,
+      "wall_seconds": 694.1,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 6,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 5,
+        "failed": 1,
+        "reused": 0,
+        "selected": 6,
+        "waived": 0
+      },
+      "errors": 1,
+      "excluded_files": 2,
+      "exit": 2,
+      "findings": 2,
+      "id": "ai-code-review-evaluation__sentry-greptile__3",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "eb6835cf5523f1051c19d4be49acf62d3e26dd2619c2014f379de5b9c0626508",
+      "requests": 26,
+      "requests_by_stage": {
+        "analysis": 14,
+        "assessment": 11,
+        "summary": 1
+      },
+      "run_id": "60ee63568d994db381005a917e14d636",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 182762,
+        "input": 549705,
+        "output": 114882,
+        "reasoning": 101680
+      },
+      "total_tokens": 664587,
+      "wall_seconds": 712.4,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 13,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 83,
+        "failed": 0,
+        "reused": 0,
+        "selected": 83,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 23,
+      "exit": 2,
+      "findings": 11,
+      "id": "ai-code-review-evaluation__sentry-greptile__5",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "d8f2aab0c25039b5f6881b081724d7fd4cbf603482a861bbb72726ac4019ad5a",
+      "requests": 62,
+      "requests_by_stage": {
+        "analysis": 43,
+        "assessment": 18,
+        "summary": 1
+      },
+      "run_id": "9f88cd14a0c14658950d9289b2e242bd",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 697549,
+        "input": 1310336,
+        "output": 264682,
+        "reasoning": 237669
+      },
+      "total_tokens": 1575018,
+      "wall_seconds": 1180.4,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 9,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 16,
+        "failed": 0,
+        "reused": 0,
+        "selected": 16,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 2,
+      "findings": 4,
+      "id": "calcom__cal.com__10600",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "5723b93781d74ec8daf62e3ea6449ac755f9ff7ca9184d5f71a6bd1f242ebf94",
+      "requests": 25,
+      "requests_by_stage": {
+        "analysis": 11,
+        "assessment": 13,
+        "summary": 1
+      },
+      "run_id": "7e6bd2ba368f4412a549d57405651de3",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 133798,
+        "input": 427432,
+        "output": 118707,
+        "reasoning": 103467
+      },
+      "total_tokens": 546139,
+      "wall_seconds": 489.1,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 13,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 21,
+        "failed": 0,
+        "reused": 0,
+        "selected": 21,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 0,
+      "findings": 11,
+      "id": "calcom__cal.com__10967",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "20d9fa36d1db6bdbc00735868d8c5d06a6e724bcff8cfd5a3542887aa220d9f3",
+      "requests": 46,
+      "requests_by_stage": {
+        "analysis": 28,
+        "assessment": 17,
+        "summary": 1
+      },
+      "run_id": "a4eb24341d4b4900ae4f4e676e3fa51b",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 311598,
+        "input": 1141827,
+        "output": 215824,
+        "reasoning": 194137
+      },
+      "total_tokens": 1357651,
+      "wall_seconds": 731.8,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 15,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 37,
+        "failed": 0,
+        "reused": 0,
+        "selected": 37,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 3,
+      "exit": 2,
+      "findings": 14,
+      "id": "calcom__cal.com__11059",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "93fa3da183400909a8efb417fd05e62e2f9dcceab8594f0322f354932904e500",
+      "requests": 35,
+      "requests_by_stage": {
+        "analysis": 9,
+        "assessment": 25,
+        "summary": 1
+      },
+      "run_id": "a158bb6029df47d9849d717656324090",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 133542,
+        "input": 795689,
+        "output": 158637,
+        "reasoning": 132421
+      },
+      "total_tokens": 954326,
+      "wall_seconds": 658.3,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 10,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 15,
+        "failed": 0,
+        "reused": 0,
+        "selected": 15,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 8,
+      "id": "calcom__cal.com__14740",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "056bd4d042ffb22c017df31d4ca351bb2b12a2602ff2d2059ae044f25c084100",
+      "requests": 28,
+      "requests_by_stage": {
+        "analysis": 11,
+        "assessment": 16,
+        "summary": 1
+      },
+      "run_id": "88f23923960c49a1ba85a37a539a1a73",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 127368,
+        "input": 428225,
+        "output": 111204,
+        "reasoning": 94658
+      },
+      "total_tokens": 539429,
+      "wall_seconds": 515.2,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 2,
+      "id": "calcom__cal.com__14943",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "146988ca96529a50b06372d2b6c0aca4ea1fec248c89d8e76da83190ee19c550",
+      "requests": 8,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 2,
+        "summary": 1
+      },
+      "run_id": "e854e2ae8ab44057996862c5e6f9a32c",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 52947,
+        "input": 105346,
+        "output": 34814,
+        "reasoning": 31703
+      },
+      "total_tokens": 140160,
+      "wall_seconds": 380.8,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 1,
+        "failed": 0,
+        "reused": 0,
+        "selected": 1,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 0,
+      "id": "calcom__cal.com__22345",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "94e03dc468d7194144b6907c91481a207d1bb4f7406d8129d8609c0bf16619a6",
+      "requests": 10,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 4,
+        "summary": 1
+      },
+      "run_id": "783b42511f9c488dbfbd06acb4f7c8dd",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 20819,
+        "input": 85606,
+        "output": 69736,
+        "reasoning": 64919
+      },
+      "total_tokens": 155342,
+      "wall_seconds": 690.2,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 9,
+      "consumption_unknown": 1,
+      "coverage": {
+        "completed": 16,
+        "failed": 0,
+        "reused": 0,
+        "selected": 16,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 5,
+      "id": "calcom__cal.com__22532",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "f9f4e51ec19c3b827119fa962bff32929b706b7f6bc665446a6de0d91f0e54e8",
+      "requests": 31,
+      "requests_by_stage": {
+        "analysis": 15,
+        "assessment": 15,
+        "summary": 1
+      },
+      "run_id": "09e6c8b9117f4d0db276e011a03e981b",
+      "stage_errors": 2,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 201593,
+        "input": 571051,
+        "output": 123636,
+        "reasoning": 108460
+      },
+      "total_tokens": null,
+      "wall_seconds": 947.4,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 11,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 10,
+        "failed": 0,
+        "reused": 0,
+        "selected": 10,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 4,
+      "id": "calcom__cal.com__7232",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "ac921c312d5a48e133d30d69ba22f38fc69105d183442fdff72caecd6042f642",
+      "requests": 36,
+      "requests_by_stage": {
+        "analysis": 15,
+        "assessment": 20,
+        "summary": 1
+      },
+      "run_id": "4205a36fa3eb4a7abcad7b80aa4bc9bf",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 219483,
+        "input": 949355,
+        "output": 172240,
+        "reasoning": 150393
+      },
+      "total_tokens": 1121595,
+      "wall_seconds": 814.2,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 8,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 12,
+        "failed": 0,
+        "reused": 0,
+        "selected": 12,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 5,
+      "id": "calcom__cal.com__8087",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "70b3b9b461068fa7fcf970bd0c014314610eb67bd2af0ae89e7b7d44cf7f172d",
+      "requests": 32,
+      "requests_by_stage": {
+        "analysis": 20,
+        "assessment": 11,
+        "summary": 1
+      },
+      "run_id": "762e21cd951f4239856b515fb95d5389",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 144023,
+        "input": 606589,
+        "output": 166783,
+        "reasoning": 151101
+      },
+      "total_tokens": 773372,
+      "wall_seconds": 641.2,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 6,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 3,
+      "id": "calcom__cal.com__8330",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "584fce48d063c8f740a5a3c2c9d731aa34d0d21bf3109fff3d2a2efd91555870",
+      "requests": 15,
+      "requests_by_stage": {
+        "analysis": 2,
+        "assessment": 12,
+        "summary": 1
+      },
+      "run_id": "406e8cf5e40943f3b9731869f4d2bcec",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 13779,
+        "input": 287306,
+        "output": 96710,
+        "reasoning": 85542
+      },
+      "total_tokens": 384016,
+      "wall_seconds": 488.9,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 2,
+        "failed": 0,
+        "reused": 0,
+        "selected": 2,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 0,
+      "findings": 2,
+      "id": "getsentry__sentry__67876",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "8a7035f261fd163d1055c0a4cc4cd1f924a0327183f79d956b61e3ff575a6657",
+      "requests": 7,
+      "requests_by_stage": {
+        "analysis": 4,
+        "assessment": 2,
+        "summary": 1
+      },
+      "run_id": "c0e8c81ded07481f95716887e191a084",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 31443,
+        "input": 70754,
+        "output": 33276,
+        "reasoning": 30471
+      },
+      "total_tokens": 104030,
+      "wall_seconds": 244.2,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 5,
+        "failed": 0,
+        "reused": 0,
+        "selected": 5,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 0,
+      "findings": 1,
+      "id": "getsentry__sentry__77754",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "c729ff5567a5593e96f37e31f02cadc58f288aba1f2afe37989731798f1e50e1",
+      "requests": 6,
+      "requests_by_stage": {
+        "analysis": 2,
+        "assessment": 3,
+        "summary": 1
+      },
+      "run_id": "794825b80ded46fd8aebad6e2fcb88a3",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 14705,
+        "input": 53437,
+        "output": 22879,
+        "reasoning": 19654
+      },
+      "total_tokens": 76316,
+      "wall_seconds": 195.2,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 3,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 0,
+      "findings": 1,
+      "id": "getsentry__sentry__80168",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "0c608f06742dbc6eb737c099f216d865397d69d578342281a62b54258a79cda3",
+      "requests": 11,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 5,
+        "summary": 1
+      },
+      "run_id": "c55dbea74da34a49885afa4093bc6773",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 28627,
+        "input": 112622,
+        "output": 53238,
+        "reasoning": 47698
+      },
+      "total_tokens": 165860,
+      "wall_seconds": 468.9,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 4,
+        "failed": 0,
+        "reused": 0,
+        "selected": 4,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 0,
+      "id": "getsentry__sentry__80528",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "0210335219f8e9b9e26bbf923d340765cdd9282dd2099fc30cbd3ec23d89f2ad",
+      "requests": 3,
+      "requests_by_stage": {
+        "analysis": 2,
+        "summary": 1
+      },
+      "run_id": "4b1d5187f2104557ae5046ffb48b8234",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 12657,
+        "input": 31200,
+        "output": 7989,
+        "reasoning": 7320
+      },
+      "total_tokens": 39189,
+      "wall_seconds": 75.1,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 4,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 3,
+      "exit": 0,
+      "findings": 3,
+      "id": "getsentry__sentry__93824",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "4c0d4bf2ace23fbff6bce0728dd06be4c26a1472d3c6b73a288cac2f0c2131ba",
+      "requests": 12,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 6,
+        "summary": 1
+      },
+      "run_id": "4663d178eed54afe8a77d2f415c580a1",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 54611,
+        "input": 188875,
+        "output": 62487,
+        "reasoning": 56067
+      },
+      "total_tokens": 251362,
+      "wall_seconds": 439.9,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 8,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 5,
+        "failed": 0,
+        "reused": 0,
+        "selected": 5,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 2,
+      "findings": 3,
+      "id": "getsentry__sentry__95633",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "49a51330175ba1f45c41237bcfe5ede0856e57380a772d5b590ee746a43fae8f",
+      "requests": 16,
+      "requests_by_stage": {
+        "analysis": 2,
+        "assessment": 13,
+        "summary": 1
+      },
+      "run_id": "7be784b2ae474731af6ebaa6f0ad6306",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 20962,
+        "input": 394824,
+        "output": 100831,
+        "reasoning": 86681
+      },
+      "total_tokens": 495655,
+      "wall_seconds": 1051.1,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 1,
+      "id": "grafana__grafana__103633",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "9e3eb30a0200886fc7e889d0bc1bf1fac8dee61f4d62a7a0cec5468641f181b2",
+      "requests": 10,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 4,
+        "summary": 1
+      },
+      "run_id": "8b21e5f2ee9342c6a73030c19596c8e9",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 49363,
+        "input": 132580,
+        "output": 70886,
+        "reasoning": 66099
+      },
+      "total_tokens": 203466,
+      "wall_seconds": 705.8,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 6,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 10,
+        "failed": 0,
+        "reused": 0,
+        "selected": 10,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 4,
+      "exit": 2,
+      "findings": 5,
+      "id": "grafana__grafana__106778",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "d8799d6cf049738b0b67c5f054e1bf86d376c8d96d2cef0f172c9ce04ce794d5",
+      "requests": 24,
+      "requests_by_stage": {
+        "analysis": 13,
+        "assessment": 10,
+        "summary": 1
+      },
+      "run_id": "d7a04099fba949f895d471558de39c61",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 157576,
+        "input": 486771,
+        "output": 90632,
+        "reasoning": 78070
+      },
+      "total_tokens": 577403,
+      "wall_seconds": 731.4,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 2,
+        "failed": 0,
+        "reused": 0,
+        "selected": 2,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 0,
+      "findings": 2,
+      "id": "grafana__grafana__107534",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "e8a867b31fc0922de67fd9a1cefad7c88d1bf47a4425f45423c6779d567a8454",
+      "requests": 10,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 4,
+        "summary": 1
+      },
+      "run_id": "4e85d3640a3945fab71dca499a3b9b90",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 9698,
+        "input": 146741,
+        "output": 32726,
+        "reasoning": 28320
+      },
+      "total_tokens": 179467,
+      "wall_seconds": 369.5,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 7,
+        "failed": 0,
+        "reused": 0,
+        "selected": 7,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 2,
+      "id": "grafana__grafana__76186",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "0aaa94a304b3f50c1b51fccff9aa17fdfbaf508e16959fddc3368110d525cc5a",
+      "requests": 10,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 4,
+        "summary": 1
+      },
+      "run_id": "9a0967d08c7042bcaff85da31515903b",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 52804,
+        "input": 138570,
+        "output": 43016,
+        "reasoning": 38403
+      },
+      "total_tokens": 181586,
+      "wall_seconds": 470.1,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 5,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 9,
+        "failed": 0,
+        "reused": 0,
+        "selected": 9,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 0,
+      "findings": 2,
+      "id": "grafana__grafana__79265",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "20b35bcc21b244dec7f1f51988e5da527c548be91c5d0963d0b334d8118fd0b3",
+      "requests": 13,
+      "requests_by_stage": {
+        "analysis": 4,
+        "assessment": 8,
+        "summary": 1
+      },
+      "run_id": "00d0b4770ca6440f849cb8bb09e9d00d",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 49491,
+        "input": 229677,
+        "output": 53778,
+        "reasoning": 45671
+      },
+      "total_tokens": 283455,
+      "wall_seconds": 640.6,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 2,
+        "failed": 0,
+        "reused": 0,
+        "selected": 2,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 0,
+      "findings": 1,
+      "id": "grafana__grafana__80329",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "9af9bbfab1d6d09c90cc02cb73ae9d618a18932c7113034a0e45609fa5be30d4",
+      "requests": 8,
+      "requests_by_stage": {
+        "analysis": 5,
+        "assessment": 2,
+        "summary": 1
+      },
+      "run_id": "d86db1aa26b64ced81321cb9568327bf",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 30050,
+        "input": 104291,
+        "output": 40233,
+        "reasoning": 37212
+      },
+      "total_tokens": 144524,
+      "wall_seconds": 493.5,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 4,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 1,
+        "failed": 0,
+        "reused": 0,
+        "selected": 1,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 4,
+      "exit": 0,
+      "findings": 4,
+      "id": "grafana__grafana__90045",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "e1f81ca469e75332db5ba04c9123707d7a65da56f9075871d4f2cdeb77b9d46b",
+      "requests": 7,
+      "requests_by_stage": {
+        "analysis": 2,
+        "assessment": 4,
+        "summary": 1
+      },
+      "run_id": "5433bd6a5a084514bd39b7ca64470710",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 7409,
+        "input": 93782,
+        "output": 36150,
+        "reasoning": 30611
+      },
+      "total_tokens": 129932,
+      "wall_seconds": 583.3,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 2,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 1,
+        "failed": 0,
+        "reused": 0,
+        "selected": 1,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 0,
+      "exit": 0,
+      "findings": 2,
+      "id": "grafana__grafana__90939",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "690f0246518f7ed29329fbb15e14ae9d17807b77de8323d63686eb4847912143",
+      "requests": 7,
+      "requests_by_stage": {
+        "analysis": 4,
+        "assessment": 2,
+        "summary": 1
+      },
+      "run_id": "0b48d5adc8074175a679059f08c0c8ae",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 11987,
+        "input": 32911,
+        "output": 29969,
+        "reasoning": 26963
+      },
+      "total_tokens": 62880,
+      "wall_seconds": 390.9,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 5,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 4,
+        "failed": 0,
+        "reused": 0,
+        "selected": 4,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 3,
+      "exit": 0,
+      "findings": 4,
+      "id": "grafana__grafana__94942",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "dbef232147b87f46bd907f069e827a33dbda1be1a2120ff17f18875715d2e155",
+      "requests": 13,
+      "requests_by_stage": {
+        "analysis": 3,
+        "assessment": 9,
+        "summary": 1
+      },
+      "run_id": "97377e22692b421f994f3780504af380",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 16738,
+        "input": 93456,
+        "output": 50410,
+        "reasoning": 42595
+      },
+      "total_tokens": 143866,
+      "wall_seconds": 642.9,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 1,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 4,
+        "failed": 0,
+        "reused": 0,
+        "selected": 4,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 0,
+      "findings": 1,
+      "id": "grafana__grafana__97529",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "78fa541001acd3ae451b0a58d828577fbaf209ee3b579495aa8f2beef44814e4",
+      "requests": 3,
+      "requests_by_stage": {
+        "analysis": 1,
+        "assessment": 1,
+        "summary": 1
+      },
+      "run_id": "9d54847342424e94bce7fd24ca6b8a6b",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 0,
+        "input": 42889,
+        "output": 16453,
+        "reasoning": 14682
+      },
+      "total_tokens": 59342,
+      "wall_seconds": 224.4,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 1,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 0,
+      "id": "keycloak__keycloak__32918",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "4cec82f421989238a9e55ccb4070b7ddb590f5a264c4ce401b9d5c0fc4d19555",
+      "requests": 10,
+      "requests_by_stage": {
+        "analysis": 6,
+        "assessment": 3,
+        "summary": 1
+      },
+      "run_id": "c48c69d8012b464bbed1ee903dcd81e7",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 31842,
+        "input": 151116,
+        "output": 76983,
+        "reasoning": 73066
+      },
+      "total_tokens": 228099,
+      "wall_seconds": 622.3,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 7,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 10,
+        "failed": 0,
+        "reused": 0,
+        "selected": 10,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 2,
+      "findings": 4,
+      "id": "keycloak__keycloak__33832",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "cea20f4009519794998fd4120f7880f49c44635af343398208a31b47be52bdf9",
+      "requests": 25,
+      "requests_by_stage": {
+        "analysis": 7,
+        "assessment": 17,
+        "summary": 1
+      },
+      "run_id": "dbdf3f7ffb2e49afa908cae421f09cf3",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 46020,
+        "input": 291567,
+        "output": 105637,
+        "reasoning": 90235
+      },
+      "total_tokens": 397204,
+      "wall_seconds": 1129.7,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 1,
+      "coverage": {
+        "completed": 0,
+        "failed": 5,
+        "reused": 0,
+        "selected": 5,
+        "waived": 0
+      },
+      "errors": 5,
+      "excluded_files": 5,
+      "exit": 1,
+      "findings": 0,
+      "id": "keycloak__keycloak__36880",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "7b94adf306db5796a5d7e0af2d2e1c33c8ab9f53e59401e7e3c53ab9bffeecf9",
+      "requests": 3,
+      "requests_by_stage": {
+        "analysis": 2,
+        "summary": 1
+      },
+      "run_id": "5835443a49924730bf51bd0c730a831f",
+      "stage_errors": 0,
+      "status": "failed",
+      "tokens": {
+        "cache_read": 0,
+        "input": 25392,
+        "output": 5834,
+        "reasoning": 5304
+      },
+      "total_tokens": null,
+      "wall_seconds": 54.1,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 9,
+        "failed": 0,
+        "reused": 0,
+        "selected": 9,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 0,
+      "findings": 0,
+      "id": "keycloak__keycloak__36882",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "27cfe7bd5528d54f6be28cebd56eb86090bdbe60d6e87e0f50e29142238178d1",
+      "requests": 3,
+      "requests_by_stage": {
+        "analysis": 2,
+        "summary": 1
+      },
+      "run_id": "46bb9d3957634919bfaa5d593697a3aa",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 20721,
+        "input": 44334,
+        "output": 7946,
+        "reasoning": 7013
+      },
+      "total_tokens": 52280,
+      "wall_seconds": 69.9,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 3,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 16,
+        "failed": 0,
+        "reused": 0,
+        "selected": 16,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 3,
+      "exit": 0,
+      "findings": 3,
+      "id": "keycloak__keycloak__37038",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "027838696632223455e6534de61fcce61eff84810fbbf1fe5d74d97812b0f60a",
+      "requests": 24,
+      "requests_by_stage": {
+        "analysis": 17,
+        "assessment": 6,
+        "summary": 1
+      },
+      "run_id": "16c289d5251e4695bfec5136d172ada1",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 230092,
+        "input": 498438,
+        "output": 97129,
+        "reasoning": 87811
+      },
+      "total_tokens": 595567,
+      "wall_seconds": 675.5,
+      "workflow_status": "completed"
+    },
+    {
+      "candidates": 7,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 47,
+        "failed": 0,
+        "reused": 0,
+        "selected": 47,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 2,
+      "findings": 6,
+      "id": "keycloak__keycloak__37429",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "b36f2b42c60f0e8b48871b630009118e06c922b9308ef698f9d3087346b65dee",
+      "requests": 47,
+      "requests_by_stage": {
+        "analysis": 36,
+        "assessment": 10,
+        "summary": 1
+      },
+      "run_id": "f4893130a5144326b501505fb807bfa9",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 260029,
+        "input": 898353,
+        "output": 238924,
+        "reasoning": 221745
+      },
+      "total_tokens": 1137277,
+      "wall_seconds": 1532.4,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 9,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 21,
+        "failed": 0,
+        "reused": 0,
+        "selected": 21,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 7,
+      "exit": 2,
+      "findings": 3,
+      "id": "keycloak__keycloak__37634",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "314d3e207abb894f007bdeec85ea69f33f6faa35a0ade976734e17a135b0703c",
+      "requests": 31,
+      "requests_by_stage": {
+        "analysis": 11,
+        "assessment": 19,
+        "summary": 1
+      },
+      "run_id": "8ef7d37419644a60836d407a53881dd3",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 143639,
+        "input": 620465,
+        "output": 150889,
+        "reasoning": 130483
+      },
+      "total_tokens": 771354,
+      "wall_seconds": 1634.2,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 5,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 6,
+        "failed": 0,
+        "reused": 0,
+        "selected": 6,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 2,
+      "exit": 2,
+      "findings": 3,
+      "id": "keycloak__keycloak__38446",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "9f23d207fb6ee77a90f1d7ba7715ea4018c5c8887fe7a526408262a79405ec80",
+      "requests": 15,
+      "requests_by_stage": {
+        "analysis": 4,
+        "assessment": 10,
+        "summary": 1
+      },
+      "run_id": "2c08820e74e94041a1452bf3db3ce21f",
+      "stage_errors": 0,
+      "status": "partial",
+      "tokens": {
+        "cache_read": 50003,
+        "input": 177071,
+        "output": 76884,
+        "reasoning": 67954
+      },
+      "total_tokens": 253955,
+      "wall_seconds": 959.7,
+      "workflow_status": "partial"
+    },
+    {
+      "candidates": 0,
+      "consumption_unknown": 0,
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "reused": 0,
+        "selected": 3,
+        "waived": 0
+      },
+      "errors": 0,
+      "excluded_files": 1,
+      "exit": 0,
+      "findings": 0,
+      "id": "keycloak__keycloak__40940",
+      "model": "muse-spark-1.3-contributor",
+      "provider": "opencode-go",
+      "report_sha256": "cca00da5e6c3be645c8e9186e9b2e6bf8e2fd6ae95064247050258b2d574e7c2",
+      "requests": 6,
+      "requests_by_stage": {
+        "analysis": 5,
+        "summary": 1
+      },
+      "run_id": "179aa4b7c8354f92a2c8eef6f1ca9360",
+      "stage_errors": 0,
+      "status": "completed",
+      "tokens": {
+        "cache_read": 24147,
+        "input": 51058,
+        "output": 10517,
+        "reasoning": 9235
+      },
+      "total_tokens": 61575,
+      "wall_seconds": 65.3,
+      "workflow_status": "completed"
+    }
+  ],
+  "scores": {
+    "published_reference": {
+      "all": {
+        "augment": {
+          "f1": 0.6154,
+          "f2": 0.6207,
+          "fn": 65,
+          "fp": 70,
+          "precision": 0.6067,
+          "prs": 50,
+          "recall": 0.6243,
+          "tp": 108
+        },
+        "baz": {
+          "f1": 0.4559,
+          "f2": 0.3919,
+          "fn": 111,
+          "fp": 37,
+          "precision": 0.6263,
+          "prs": 50,
+          "recall": 0.3584,
+          "tp": 62
+        },
+        "bugbot": {
+          "f1": 0.5081,
+          "f2": 0.4722,
+          "fn": 95,
+          "fp": 56,
+          "precision": 0.5821,
+          "prs": 50,
+          "recall": 0.4509,
+          "tp": 78
+        },
+        "claude-code": {
+          "f1": 0.487,
+          "f2": 0.4861,
+          "fn": 89,
+          "fp": 88,
+          "precision": 0.4884,
+          "prs": 50,
+          "recall": 0.4855,
+          "tp": 84
+        },
+        "coderabbit": {
+          "f1": 0.4383,
+          "f2": 0.5207,
+          "fn": 70,
+          "fp": 194,
+          "precision": 0.3468,
+          "prs": 50,
+          "recall": 0.5954,
+          "tp": 103
+        },
+        "copilot-v2": {
+          "f1": 0.5044,
+          "f2": 0.5897,
+          "fn": 58,
+          "fp": 168,
+          "precision": 0.4064,
+          "prs": 50,
+          "recall": 0.6647,
+          "tp": 115
+        },
+        "cubic-v2": {
+          "f1": 0.6243,
+          "f2": 0.6243,
+          "fn": 65,
+          "fp": 65,
+          "precision": 0.6243,
+          "prs": 50,
+          "recall": 0.6243,
+          "tp": 108
+        },
+        "graphite": {
+          "f1": 0.1297,
+          "f2": 0.0852,
+          "fn": 161,
+          "fp": 0,
+          "precision": 1.0,
+          "prs": 50,
+          "recall": 0.0694,
+          "tp": 12
+        },
+        "greptile-v4-1": {
+          "f1": 0.5235,
+          "f2": 0.518,
+          "fn": 84,
+          "fp": 78,
+          "precision": 0.5329,
+          "prs": 50,
+          "recall": 0.5145,
+          "tp": 89
+        },
+        "greptile-v5": {
+          "f1": 0.4251,
+          "f2": 0.4402,
+          "fn": 95,
+          "fp": 116,
+          "precision": 0.4021,
+          "prs": 50,
+          "recall": 0.4509,
+          "tp": 78
+        },
+        "kodus-v2": {
+          "f1": 0.4477,
+          "f2": 0.3894,
+          "fn": 111,
+          "fp": 42,
+          "precision": 0.5962,
+          "prs": 50,
+          "recall": 0.3584,
+          "tp": 62
+        },
+        "macroscope": {
+          "f1": 0.5347,
+          "f2": 0.4927,
+          "fn": 92,
+          "fp": 49,
+          "precision": 0.6231,
+          "prs": 50,
+          "recall": 0.4682,
+          "tp": 81
+        },
+        "qodo-extended-v2": {
+          "f1": 0.6444,
+          "f2": 0.625,
+          "fn": 67,
+          "fp": 50,
+          "precision": 0.6795,
+          "prs": 50,
+          "recall": 0.6127,
+          "tp": 106
+        },
+        "qodo-v2": {
+          "f1": 0.5763,
+          "f2": 0.5842,
+          "fn": 71,
+          "fp": 79,
+          "precision": 0.5635,
+          "prs": 50,
+          "recall": 0.5896,
+          "tp": 102
+        }
+      },
+      "core": {
+        "augment": {
+          "f1": 0.6224,
+          "f2": 0.6398,
+          "fn": 55,
+          "fp": 70,
+          "precision": 0.5954,
+          "prs": 50,
+          "recall": 0.6519,
+          "tp": 103
+        },
+        "baz": {
+          "f1": 0.4646,
+          "f2": 0.4052,
+          "fn": 99,
+          "fp": 37,
+          "precision": 0.6146,
+          "prs": 50,
+          "recall": 0.3734,
+          "tp": 59
+        },
+        "bugbot": {
+          "f1": 0.5139,
+          "f2": 0.4856,
+          "fn": 84,
+          "fp": 56,
+          "precision": 0.5692,
+          "prs": 50,
+          "recall": 0.4684,
+          "tp": 74
+        },
+        "claude-code": {
+          "f1": 0.472,
+          "f2": 0.4774,
+          "fn": 82,
+          "fp": 88,
+          "precision": 0.4634,
+          "prs": 50,
+          "recall": 0.481,
+          "tp": 76
+        },
+        "coderabbit": {
+          "f1": 0.4215,
+          "f2": 0.5109,
+          "fn": 64,
+          "fp": 194,
+          "precision": 0.3264,
+          "prs": 50,
+          "recall": 0.5949,
+          "tp": 94
+        },
+        "copilot-v2": {
+          "f1": 0.4872,
+          "f2": 0.5801,
+          "fn": 53,
+          "fp": 168,
+          "precision": 0.3846,
+          "prs": 50,
+          "recall": 0.6646,
+          "tp": 105
+        },
+        "cubic-v2": {
+          "f1": 0.6361,
+          "f2": 0.6492,
+          "fn": 54,
+          "fp": 65,
+          "precision": 0.6154,
+          "prs": 50,
+          "recall": 0.6582,
+          "tp": 104
+        },
+        "graphite": {
+          "f1": 0.1412,
+          "f2": 0.0932,
+          "fn": 146,
+          "fp": 0,
+          "precision": 1.0,
+          "prs": 50,
+          "recall": 0.0759,
+          "tp": 12
+        },
+        "greptile-v4-1": {
+          "f1": 0.511,
+          "f2": 0.512,
+          "fn": 77,
+          "fp": 78,
+          "precision": 0.5094,
+          "prs": 50,
+          "recall": 0.5127,
+          "tp": 81
+        },
+        "greptile-v5": {
+          "f1": 0.4207,
+          "f2": 0.4446,
+          "fn": 85,
+          "fp": 116,
+          "precision": 0.3862,
+          "prs": 50,
+          "recall": 0.462,
+          "tp": 73
+        },
+        "kodus-v2": {
+          "f1": 0.4674,
+          "f2": 0.415,
+          "fn": 97,
+          "fp": 42,
+          "precision": 0.5922,
+          "prs": 50,
+          "recall": 0.3861,
+          "tp": 61
+        },
+        "macroscope": {
+          "f1": 0.5423,
+          "f2": 0.5079,
+          "fn": 81,
+          "fp": 49,
+          "precision": 0.6111,
+          "prs": 50,
+          "recall": 0.4873,
+          "tp": 77
+        },
+        "qodo-extended-v2": {
+          "f1": 0.6581,
+          "f2": 0.6505,
+          "fn": 56,
+          "fp": 50,
+          "precision": 0.6711,
+          "prs": 50,
+          "recall": 0.6456,
+          "tp": 102
+        },
+        "qodo-v2": {
+          "f1": 0.5851,
+          "f2": 0.6057,
+          "fn": 60,
+          "fp": 79,
+          "precision": 0.5537,
+          "prs": 50,
+          "recall": 0.6203,
+          "tp": 98
+        }
+      },
+      "strict": {
+        "augment": {
+          "f1": 0.6067,
+          "f2": 0.6346,
+          "fn": 48,
+          "fp": 70,
+          "precision": 0.5652,
+          "prs": 50,
+          "recall": 0.6547,
+          "tp": 91
+        },
+        "baz": {
+          "f1": 0.4893,
+          "f2": 0.4385,
+          "fn": 82,
+          "fp": 37,
+          "precision": 0.6064,
+          "prs": 50,
+          "recall": 0.4101,
+          "tp": 57
+        },
+        "bugbot": {
+          "f1": 0.5171,
+          "f2": 0.5,
+          "fn": 71,
+          "fp": 56,
+          "precision": 0.5484,
+          "prs": 50,
+          "recall": 0.4892,
+          "tp": 68
+        },
+        "claude-code": {
+          "f1": 0.4714,
+          "f2": 0.4902,
+          "fn": 69,
+          "fp": 88,
+          "precision": 0.443,
+          "prs": 50,
+          "recall": 0.5036,
+          "tp": 70
+        },
+        "coderabbit": {
+          "f1": 0.4143,
+          "f2": 0.5197,
+          "fn": 52,
+          "fp": 194,
+          "precision": 0.3096,
+          "prs": 50,
+          "recall": 0.6259,
+          "tp": 87
+        },
+        "copilot-v2": {
+          "f1": 0.465,
+          "f2": 0.5692,
+          "fn": 46,
+          "fp": 168,
+          "precision": 0.3563,
+          "prs": 50,
+          "recall": 0.6691,
+          "tp": 93
+        },
+        "cubic-v2": {
+          "f1": 0.6169,
+          "f2": 0.639,
+          "fn": 48,
+          "fp": 65,
+          "precision": 0.5833,
+          "prs": 50,
+          "recall": 0.6547,
+          "tp": 91
+        },
+        "graphite": {
+          "f1": 0.1467,
+          "f2": 0.097,
+          "fn": 128,
+          "fp": 0,
+          "precision": 1.0,
+          "prs": 50,
+          "recall": 0.0791,
+          "tp": 11
+        },
+        "greptile-v4-1": {
+          "f1": 0.5137,
+          "f2": 0.5289,
+          "fn": 64,
+          "fp": 78,
+          "precision": 0.4902,
+          "prs": 50,
+          "recall": 0.5396,
+          "tp": 75
+        },
+        "greptile-v5": {
+          "f1": 0.4356,
+          "f2": 0.4778,
+          "fn": 68,
+          "fp": 116,
+          "precision": 0.3797,
+          "prs": 50,
+          "recall": 0.5108,
+          "tp": 71
+        },
+        "kodus-v2": {
+          "f1": 0.4726,
+          "f2": 0.4281,
+          "fn": 83,
+          "fp": 42,
+          "precision": 0.5714,
+          "prs": 50,
+          "recall": 0.4029,
+          "tp": 56
+        },
+        "macroscope": {
+          "f1": 0.5649,
+          "f2": 0.5449,
+          "fn": 65,
+          "fp": 49,
+          "precision": 0.6016,
+          "prs": 50,
+          "recall": 0.5324,
+          "tp": 74
+        },
+        "qodo-extended-v2": {
+          "f1": 0.6548,
+          "f2": 0.659,
+          "fn": 47,
+          "fp": 50,
+          "precision": 0.6479,
+          "prs": 50,
+          "recall": 0.6619,
+          "tp": 92
+        },
+        "qodo-v2": {
+          "f1": 0.5798,
+          "f2": 0.6146,
+          "fn": 50,
+          "fp": 79,
+          "precision": 0.5298,
+          "prs": 50,
+          "recall": 0.6403,
+          "tp": 89
+        }
+      }
+    },
+    "same_judge": {
+      "all": {
+        "augment": {
+          "f1": 0.6069,
+          "f2": 0.6069,
+          "fn": 68,
+          "fp": 68,
+          "precision": 0.6069,
+          "prs": 50,
+          "recall": 0.6069,
+          "tp": 105
+        },
+        "claude-code": {
+          "f1": 0.4366,
+          "f2": 0.4312,
+          "fn": 99,
+          "fp": 92,
+          "precision": 0.4458,
+          "prs": 50,
+          "recall": 0.4277,
+          "tp": 74
+        },
+        "coderabbit": {
+          "f1": 0.4411,
+          "f2": 0.5223,
+          "fn": 70,
+          "fp": 191,
+          "precision": 0.3503,
+          "prs": 50,
+          "recall": 0.5954,
+          "tp": 103
+        },
+        "cubic-v2": {
+          "f1": 0.6246,
+          "f2": 0.6103,
+          "fn": 69,
+          "fp": 56,
+          "precision": 0.65,
+          "prs": 50,
+          "recall": 0.6012,
+          "tp": 104
+        },
+        "greptile-v4-1": {
+          "f1": 0.497,
+          "f2": 0.4865,
+          "fn": 90,
+          "fp": 78,
+          "precision": 0.5155,
+          "prs": 50,
+          "recall": 0.4798,
+          "tp": 83
+        },
+        "kodus-v2": {
+          "f1": 0.4312,
+          "f2": 0.368,
+          "fn": 115,
+          "fp": 38,
+          "precision": 0.6042,
+          "prs": 50,
+          "recall": 0.3353,
+          "tp": 58
+        },
+        "mortis": {
+          "f1": 0.4361,
+          "f2": 0.3694,
+          "fn": 115,
+          "fp": 35,
+          "precision": 0.6237,
+          "prs": 50,
+          "recall": 0.3353,
+          "tp": 58
+        },
+        "mortis-all-candidates": {
+          "f1": 0.4542,
+          "f2": 0.3914,
+          "fn": 111,
+          "fp": 38,
+          "precision": 0.62,
+          "prs": 50,
+          "recall": 0.3584,
+          "tp": 62
+        },
+        "mortis-v3-l": {
+          "f1": 0.5161,
+          "f2": 0.5116,
+          "fn": 85,
+          "fp": 80,
+          "precision": 0.5238,
+          "prs": 50,
+          "recall": 0.5087,
+          "tp": 88
+        },
+        "qodo-extended-v2": {
+          "f1": 0.5982,
+          "f2": 0.5824,
+          "fn": 74,
+          "fp": 59,
+          "precision": 0.6266,
+          "prs": 50,
+          "recall": 0.5723,
+          "tp": 99
+        }
+      },
+      "core": {
+        "augment": {
+          "f1": 0.6135,
+          "f2": 0.625,
+          "fn": 58,
+          "fp": 68,
+          "precision": 0.5952,
+          "prs": 50,
+          "recall": 0.6329,
+          "tp": 100
+        },
+        "claude-code": {
+          "f1": 0.4277,
+          "f2": 0.4293,
+          "fn": 90,
+          "fp": 92,
+          "precision": 0.425,
+          "prs": 50,
+          "recall": 0.4304,
+          "tp": 68
+        },
+        "coderabbit": {
+          "f1": 0.4244,
+          "f2": 0.5125,
+          "fn": 64,
+          "fp": 191,
+          "precision": 0.3298,
+          "prs": 50,
+          "recall": 0.5949,
+          "tp": 94
+        },
+        "cubic-v2": {
+          "f1": 0.6413,
+          "f2": 0.6401,
+          "fn": 57,
+          "fp": 56,
+          "precision": 0.6433,
+          "prs": 50,
+          "recall": 0.6392,
+          "tp": 101
+        },
+        "greptile-v4-1": {
+          "f1": 0.4872,
+          "f2": 0.4835,
+          "fn": 82,
+          "fp": 78,
+          "precision": 0.4935,
+          "prs": 50,
+          "recall": 0.481,
+          "tp": 76
+        },
+        "kodus-v2": {
+          "f1": 0.4506,
+          "f2": 0.392,
+          "fn": 101,
+          "fp": 38,
+          "precision": 0.6,
+          "prs": 50,
+          "recall": 0.3608,
+          "tp": 57
+        },
+        "mortis": {
+          "f1": 0.4622,
+          "f2": 0.4,
+          "fn": 100,
+          "fp": 35,
+          "precision": 0.6237,
+          "prs": 50,
+          "recall": 0.3671,
+          "tp": 58
+        },
+        "mortis-all-candidates": {
+          "f1": 0.4806,
+          "f2": 0.4235,
+          "fn": 96,
+          "fp": 38,
+          "precision": 0.62,
+          "prs": 50,
+          "recall": 0.3924,
+          "tp": 62
+        },
+        "mortis-v3-l": {
+          "f1": 0.5309,
+          "f2": 0.5388,
+          "fn": 72,
+          "fp": 80,
+          "precision": 0.5181,
+          "prs": 50,
+          "recall": 0.5443,
+          "tp": 86
+        },
+        "qodo-extended-v2": {
+          "f1": 0.6134,
+          "f2": 0.6099,
+          "fn": 62,
+          "fp": 59,
+          "precision": 0.6194,
+          "prs": 50,
+          "recall": 0.6076,
+          "tp": 96
+        }
+      },
+      "strict": {
+        "augment": {
+          "f1": 0.5966,
+          "f2": 0.618,
+          "fn": 51,
+          "fp": 68,
+          "precision": 0.5641,
+          "prs": 50,
+          "recall": 0.6331,
+          "tp": 88
+        },
+        "claude-code": {
+          "f1": 0.4286,
+          "f2": 0.443,
+          "fn": 76,
+          "fp": 92,
+          "precision": 0.4065,
+          "prs": 50,
+          "recall": 0.4532,
+          "tp": 63
+        },
+        "coderabbit": {
+          "f1": 0.4135,
+          "f2": 0.5162,
+          "fn": 53,
+          "fp": 191,
+          "precision": 0.3105,
+          "prs": 50,
+          "recall": 0.6187,
+          "tp": 86
+        },
+        "cubic-v2": {
+          "f1": 0.6219,
+          "f2": 0.6286,
+          "fn": 51,
+          "fp": 56,
+          "precision": 0.6111,
+          "prs": 50,
+          "recall": 0.6331,
+          "tp": 88
+        },
+        "greptile-v4-1": {
+          "f1": 0.4878,
+          "f2": 0.4972,
+          "fn": 69,
+          "fp": 78,
+          "precision": 0.473,
+          "prs": 50,
+          "recall": 0.5036,
+          "tp": 70
+        },
+        "kodus-v2": {
+          "f1": 0.4541,
+          "f2": 0.4025,
+          "fn": 87,
+          "fp": 38,
+          "precision": 0.5778,
+          "prs": 50,
+          "recall": 0.3741,
+          "tp": 52
+        },
+        "mortis": {
+          "f1": 0.4803,
+          "f2": 0.4257,
+          "fn": 84,
+          "fp": 35,
+          "precision": 0.6111,
+          "prs": 50,
+          "recall": 0.3957,
+          "tp": 55
+        },
+        "mortis-all-candidates": {
+          "f1": 0.4936,
+          "f2": 0.4448,
+          "fn": 81,
+          "fp": 38,
+          "precision": 0.6042,
+          "prs": 50,
+          "recall": 0.4173,
+          "tp": 58
+        },
+        "mortis-v3-l": {
+          "f1": 0.5449,
+          "f2": 0.571,
+          "fn": 57,
+          "fp": 80,
+          "precision": 0.5062,
+          "prs": 50,
+          "recall": 0.5899,
+          "tp": 82
+        },
+        "qodo-extended-v2": {
+          "f1": 0.6105,
+          "f2": 0.6197,
+          "fn": 52,
+          "fp": 59,
+          "precision": 0.5959,
+          "prs": 50,
+          "recall": 0.6259,
+          "tp": 87
+        }
+      }
+    }
+  },
+  "suite": "martian-crb",
+  "totals": {
+    "consumption_unknown": 2,
+    "exit_codes": {
+      "0": 27,
+      "1": 1,
+      "2": 22
+    },
+    "findings": 162,
+    "requests": 897,
+    "tokens": {
+      "cache_read": 4588491,
+      "input": 15865342,
+      "output": 4171922,
+      "reasoning": 3689500
+    }
+  }
+}

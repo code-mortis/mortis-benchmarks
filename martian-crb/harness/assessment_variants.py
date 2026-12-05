@@ -6,6 +6,7 @@ L (looser): confirm a defect that the supplied source makes likely under normal 
             Speculative future changes, preference-only refactoring and disproven claims stay rejected.
 
 Each replacement asserts that the original text exists, so an Engine change cannot turn a variant into a no-op.
+The variant patches the Engine text before 7e701d2; Engine 7e701d2 already contains L.
 """
 
 CONFIRM = ("Confirmed requires a concrete current cause, reachable triggering condition, observable consequence, "
