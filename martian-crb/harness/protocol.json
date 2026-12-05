@@ -1,0 +1,25 @@
+{
+  "question": "Precision, recall and F-beta of Mortis Engine published review findings on the Martian Code Review Bench offline set, judged like the published tools.",
+  "engine_flags": [
+    "--effort", "high",
+    "--max-files", "0",
+    "--concurrency", "4",
+    "--no-incremental",
+    "--no-skip-unchanged",
+    "--progress"
+  ],
+  "connection": "opencode-go",
+  "jobs": 2,
+  "headline": {"tool": "mortis", "source": "report findings[] content only", "profile": "core", "metric": "f1"},
+  "diagnostic": {"tool": "mortis-all-candidates", "source": "report candidates[] including rejected", "use": "not for outreach"},
+  "failed_case_rule": "A case with no report or an empty report gets zero review comments and stays in every denominator.",
+  "rerun_rule": "No selective reruns. Only an infrastructure failure before any provider request may be rerun, and it is recorded.",
+  "judge_model": "claude-opus-4-6",
+  "judge_note": "Opus 4.5 (the published default judge) is not available to the run's API organization. Opus 4.6 accepts the unmodified judge requests, including temperature 0. The rejudged tools give a same-judge comparison; the published Opus 4.5 scores show the judge shift.",
+  "rejudged_tools": ["qodo-extended-v2", "cubic-v2", "augment", "greptile-v4-1", "coderabbit", "kodus-v2", "claude-code"],
+  "published_judge_dir": "anthropic_claude-opus-4-5-20251101",
+  "reference_tools": [
+    "qodo-extended-v2", "cubic-v2", "augment", "qodo-v2", "copilot-v2", "bugbot",
+    "greptile-v4-1", "greptile-v5", "claude-code", "kodus-v2", "coderabbit", "baz", "graphite", "macroscope"
+  ]
+}
