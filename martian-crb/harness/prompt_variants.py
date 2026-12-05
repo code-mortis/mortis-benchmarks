@@ -6,6 +6,7 @@ B (bar):   discovery nominates likely defects; the separate assessment stage kee
 C:         A and B.
 
 Each replacement asserts that the original text exists, so an Engine change cannot turn a variant into a no-op.
+The variants patch the mortis-pr-prompt/v2 text; Engine branch feat/discovery-recall (v3) already contains C.
 """
 
 from types import SimpleNamespace

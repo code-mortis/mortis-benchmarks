@@ -190,15 +190,18 @@ def run(args):
     out.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["XDG_STATE_HOME"] = str(LOCAL / "state")  # isolated history; saved profiles stay in the user config
+    if args.prompt_variant or args.assessment_variant or args.isolated_state:
+        # Separate history, so assessment never compares with candidates from other runs.
+        env["XDG_STATE_HOME"] = str(LOCAL / "state-arms" / args.label)
     settings = PROTOCOL["engine_flags"] + (["--second-pass"] if args.second_pass else [])
     launcher = [str(mortis)]
-    if args.sensitivity or args.prompt_variant:  # experiment arms only; the protocol headline uses the defaults
+    if args.sensitivity or args.prompt_variant or args.assessment_variant:  # experiment arms only; the protocol headline uses the defaults
         if args.sensitivity:
             env["CRB_REVIEW_OVERRIDES"] = json.dumps({"review_sensitivity": args.sensitivity})
         if args.prompt_variant:
             env["CRB_PROMPT_VARIANT"] = args.prompt_variant
-            # Separate history, so assessment never compares with candidates from other arms.
-            env["XDG_STATE_HOME"] = str(LOCAL / "state-arms" / args.label)
+        if args.assessment_variant:
+            env["CRB_ASSESSMENT_VARIANT"] = args.assessment_variant
         launcher = [str(mortis.with_name("python")), "-B", str(Path(__file__).with_name("mortis_with.py"))]
 
     def one(case):
@@ -213,7 +216,8 @@ def run(args):
             code = subprocess.run(cmd, env=env, stdout=stdout, stderr=stderr).returncode
         meta = {"exit": code, "wall_seconds": round(time.time() - started, 1), "connection": args.connection,
                 "second_pass": args.second_pass, "sensitivity": args.sensitivity,
-                "prompt_variant": args.prompt_variant}
+                "prompt_variant": args.prompt_variant,
+                "assessment_variant": args.assessment_variant}
         meta_path.write_text(json.dumps(meta, indent=2))
         print(f"{case['id']} exit={code} {meta['wall_seconds']}s", flush=True)
 
@@ -246,9 +250,9 @@ def adapt(args):
     data_path = judge / "offline/results/benchmark_data.json"
     data = json.loads(data_path.read_text())
     runs = LOCAL / "runs" / args.label
-    tools = {TOOL: review_comments, f"{TOOL}-all-candidates": candidate_comments}
+    tools = {args.tool: review_comments, f"{args.tool}-all-candidates": candidate_comments}
     if not args.all_candidates:
-        tools.pop(f"{TOOL}-all-candidates")
+        tools.pop(f"{args.tool}-all-candidates")
     for case in load_manifest()["cases"]:
         entry = data[case["golden_url"]]
         path = runs / f"{case['id']}.json"
@@ -405,11 +409,14 @@ def main():
     p.add_argument("--second-pass", action="store_true")
     p.add_argument("--sensitivity", choices=["low_noise", "balanced", "broad"])
     p.add_argument("--prompt-variant", choices=["A", "B", "C"])
+    p.add_argument("--assessment-variant", choices=["L"])
+    p.add_argument("--isolated-state", action="store_true")
     p.add_argument("--authorized-live", action="store_true")
     p = sub.add_parser("adapt")
     p.add_argument("--judge-dir", required=True)
     p.add_argument("--label", required=True)
     p.add_argument("--all-candidates", action="store_true")
+    p.add_argument("--tool", default=TOOL, help="tool name for a later run, so earlier judged results stay unchanged")
     p = sub.add_parser("score")
     p.add_argument("--martian", required=True)
     p.add_argument("--judge", default=PROTOCOL["published_judge_dir"])
