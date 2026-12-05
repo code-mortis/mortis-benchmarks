@@ -190,19 +190,30 @@ def run(args):
     out.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["XDG_STATE_HOME"] = str(LOCAL / "state")  # isolated history; saved profiles stay in the user config
-    settings = PROTOCOL["engine_flags"]
+    settings = PROTOCOL["engine_flags"] + (["--second-pass"] if args.second_pass else [])
+    launcher = [str(mortis)]
+    if args.sensitivity or args.prompt_variant:  # experiment arms only; the protocol headline uses the defaults
+        if args.sensitivity:
+            env["CRB_REVIEW_OVERRIDES"] = json.dumps({"review_sensitivity": args.sensitivity})
+        if args.prompt_variant:
+            env["CRB_PROMPT_VARIANT"] = args.prompt_variant
+            # Separate history, so assessment never compares with candidates from other arms.
+            env["XDG_STATE_HOME"] = str(LOCAL / "state-arms" / args.label)
+        launcher = [str(mortis.with_name("python")), "-B", str(Path(__file__).with_name("mortis_with.py"))]
 
     def one(case):
         meta_path = out / f"{case['id']}.meta.json"
         if meta_path.exists():
             return
-        cmd = [str(mortis), "review", "--repo", str(repo_dir(case)), "--base", case["base_sha"],
+        cmd = [*launcher, "review", "--repo", str(repo_dir(case)), "--base", case["base_sha"],
                "--head", case["head_sha"], "--connection", args.connection, "--format", "json", *settings]
         started = time.time()
         with open(fresh(out / f"{case['id']}.json"), "w") as stdout, \
                 open(fresh(out / f"{case['id']}.stderr.txt"), "w") as stderr:
             code = subprocess.run(cmd, env=env, stdout=stdout, stderr=stderr).returncode
-        meta = {"exit": code, "wall_seconds": round(time.time() - started, 1), "connection": args.connection}
+        meta = {"exit": code, "wall_seconds": round(time.time() - started, 1), "connection": args.connection,
+                "second_pass": args.second_pass, "sensitivity": args.sensitivity,
+                "prompt_variant": args.prompt_variant}
         meta_path.write_text(json.dumps(meta, indent=2))
         print(f"{case['id']} exit={code} {meta['wall_seconds']}s", flush=True)
 
@@ -391,6 +402,9 @@ def main():
     p.add_argument("--label", required=True)
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--only", nargs="*")
+    p.add_argument("--second-pass", action="store_true")
+    p.add_argument("--sensitivity", choices=["low_noise", "balanced", "broad"])
+    p.add_argument("--prompt-variant", choices=["A", "B", "C"])
     p.add_argument("--authorized-live", action="store_true")
     p = sub.add_parser("adapt")
     p.add_argument("--judge-dir", required=True)
