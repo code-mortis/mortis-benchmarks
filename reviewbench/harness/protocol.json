@@ -1,0 +1,19 @@
+{
+  "question": "Grounded and augmented precision and recall of released Mortis Engine review findings on the ReviewBench 25-PR test set, judged by the unmodified ReviewBench judge.",
+  "engine_package": "mortis-engine==0.1.12",
+  "engine_flags": [
+    "--effort", "high",
+    "--max-files", "0",
+    "--concurrency", "4",
+    "--no-incremental",
+    "--no-skip-unchanged",
+    "--progress"
+  ],
+  "jobs": 2,
+  "finding_message": "report findings[].content only",
+  "finding_lines": "start_line and end_line at the head revision; end_line or inline_line when start_line is missing",
+  "failed_case_rule": "A case with no report or an empty report gets a findings file with no findings, so it stays in every recall denominator instead of dropping out of the judge.",
+  "rerun_rule": "No selective reruns. Only an infrastructure failure before any provider request may be rerun, and it is recorded.",
+  "judge": {"provider": "anthropic", "model": "claude-sonnet-5", "note": "The leaderboard judge model. Any other judge makes the scores incomparable."},
+  "headline": "grounded F1 for high-severity findings (leaderboard ranking), plus overall grounded and augmented precision and recall"
+}
