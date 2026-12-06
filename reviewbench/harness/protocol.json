@@ -1,6 +1,7 @@
 {
   "question": "Grounded and augmented precision and recall of released Mortis Engine review findings on the ReviewBench 25-PR test set, judged by the unmodified ReviewBench judge.",
-  "engine_package": "mortis-engine==0.1.12",
+  "engine_package": "mortis-engine==0.1.14",
+  "engine_package_note": "Latest release (PyPI and engine main at v0.1.14, a6a0b5d) when the experiment arms were added. The 2026-12-06 baseline run used 0.1.12; each run meta records its own package.",
   "engine_flags": [
     "--effort", "high",
     "--max-files", "0",
@@ -15,5 +16,42 @@
   "failed_case_rule": "A case with no report or an empty report gets a findings file with no findings, so it stays in every recall denominator instead of dropping out of the judge.",
   "rerun_rule": "No selective reruns. Only an infrastructure failure before any provider request may be rerun, and it is recorded.",
   "judge": {"provider": "anthropic", "model": "claude-sonnet-5", "note": "The leaderboard judge model. Any other judge makes the scores incomparable."},
-  "headline": "grounded F1 for high-severity findings (leaderboard ranking), plus overall grounded and augmented precision and recall"
+  "headline": "grounded F1 for high-severity findings (leaderboard ranking), plus overall grounded and augmented precision and recall",
+  "subsets_note": "Frozen on 2026-12-06 before any experiment arm ran. dev: nine discovery-miss PRs, the test-only PR and two well-covered precision controls, chosen from the 0.1.12 baseline miss analysis. holdout: every other case. Experiments compare arms on dev only; only a selected arm runs on holdout.",
+  "subsets": {
+    "dev": [
+      "AA-Factory_aafactory-prototype_17-a1978cb7",
+      "ardevd_jadx-collaboration_3-853179dc",
+      "brexhq_CrabTrap_15-5ef0884c",
+      "brianc_node-postgres_3650-b922f0dd",
+      "k1LoW_gh-copilot-review_9-f9828193",
+      "konturio_disaster-ninja-fe_1230-d169e9da",
+      "Marvell-Consulting_statswales-frontend_626-30ba27a5",
+      "mheuss_chronicle_14-04ac4c02",
+      "PaulStSmith_figlet-comment-generator_32-1d0b6642",
+      "PierreJanineh_TechDebtMCP_135-16a54f0f",
+      "sdsykes_fastimage_165-8fc7cd32",
+      "superyyrrzz_ForgeMap_106-2f3977ed"
+    ]
+  },
+  "acceptance": "An arm beats baseline only when its dev grounded recall gain exceeds the difference between two baseline runs on dev and its micro grounded precision stays at or above 0.70. Only the selected arm runs on holdout.",
+  "arms_note": "Arms combo and wide were added on 2026-12-06 after the first five dev arms, before they ran. wide applies prompt_variants.py variant W in memory. Arms run the same released package through mortis_with.py, which adds repository settings in memory as the CLI would after reading a trusted mortis.toml. pr_text puts the PR title and description into the background setting; this treats author text as trusted project background and is an experiment only, not a product design.",
+  "arms": {
+    "baseline": {},
+    "broad": {"overrides": {"review_sensitivity": "broad"}},
+    "second-pass": {"flags": ["--second-pass"]},
+    "pr-text": {"pr_text": true},
+    "tests": {"overrides": {"rules": {"include": [
+      "**/*_test.{go,py,rs,zig}", "**/test_*.py", "**/*.test.{js,jsx,ts,tsx,ets}",
+      "**/*.spec.{js,jsx,ts,tsx}", "**/*_spec.rb", "**/*Test.java", "**/*Tests.java", "**/*Test.fs",
+      "**/*Test.swift", "**/*Tests.swift", "**/*Spec.hs", "**/*Spec.lhs",
+      "**/src/test/java/**", "**/src/test/**/*.{kt,kts}", "**/Tests/**/*.swift", "**/test/**/*.{jl,hs,lhs}",
+      "**/tests/**/*.nim", "**/tests/**/*.R", "**/tests/**/*.elm", "**/test/**/*.zig", "**/test/**/*.ml",
+      "**/tb_*.{v,sv,vhd,vhdl}", "**/*_tb.{v,sv,vhd,vhdl}", "**/*.t.sol",
+      "**/test/**/*.sol", "**/tests/**/*.sol", "**/test/**/*.vy", "**/tests/**/*.vy",
+      "**/__tests__/**"
+    ]}}},
+    "combo": {"extends": ["broad", "second-pass", "tests"]},
+    "wide": {"prompt_variant": "W"}
+  }
 }

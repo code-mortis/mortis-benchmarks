@@ -11,7 +11,7 @@ class AdaptTest(unittest.TestCase):
         report = {"findings": [{"path": "src/a.py", "start_line": 10, "end_line": 12, "content": "Null crash in f()"},
                                {"path": "src/b.py", "end_line": 4, "inline_line": 4, "content": "Single line"},
                                {"path": "src/c.py", "content": "No location"}],
-                  "candidates": [{"snapshot": {"path": "x.py", "content": "Rejected"}}],
+                  "candidates": [{"snapshot": {"path": "x.py", "start_line": 1, "content": "Rejected"}}],
                   "usage": {"total_tokens": 900}}
         data = rb.findings_file(CASE, report, {"wall_seconds": 1.5})
         self.assertEqual(data["pr"], {"repo": "https://github.com/o/r", "pr_number": 7, "base": "b" * 40,
@@ -22,22 +22,110 @@ class AdaptTest(unittest.TestCase):
         self.assertTrue(all(f["producer"] == "mortis" for f in data["findings"]))
         self.assertEqual(data["usage"], {"time_in_ms": 1500, "total_tokens": 900})
 
+    def test_all_candidates_arm_includes_rejected_candidates(self):
+        report = {"findings": [{"path": "a.py", "start_line": 3, "content": "Published"}],
+                  "candidates": [{"snapshot": {"path": "a.py", "start_line": 3, "content": "Published"},
+                                  "result": {"verdict": "confirmed"}},
+                                 {"snapshot": {"path": "b.py", "start_line": 8, "end_line": 9, "content": "Rejected"},
+                                  "result": {"verdict": "rejected"}}]}
+        data = rb.findings_file(CASE, report, {}, all_candidates=True)
+        self.assertEqual([f["message"] for f in data["findings"]], ["Published", "Rejected"])
+
     def test_failed_case_keeps_an_empty_findings_file(self):
         data = rb.findings_file(CASE, {}, {})
         self.assertEqual(data["findings"], [])
         self.assertNotIn("usage", data)
 
 
-class ManifestTest(unittest.TestCase):
+class SubsetTest(unittest.TestCase):
     def test_frozen_manifest_has_25_cases(self):
         manifest = rb.load_manifest()
         self.assertEqual(manifest["reviewbench_commit"], rb.REVIEWBENCH_COMMIT)
         self.assertEqual(len(manifest["cases"]), 25)
         self.assertEqual(len({c["nwo"] for c in manifest["cases"]}), 25)
 
-    def test_engine_is_the_pinned_release(self):
+    def test_dev_and_holdout_partition_the_test_set(self):
+        dev = {c["id"] for c in rb.select_cases("dev")}
+        holdout = {c["id"] for c in rb.select_cases("holdout")}
+        self.assertEqual(len(dev), 12)
+        self.assertFalse(dev & holdout)
+        self.assertEqual(dev | holdout, {c["id"] for c in rb.select_cases("all")})
+
+    def test_only_must_stay_inside_the_set(self):
+        holdout_case = rb.select_cases("holdout")[0]["id"]
+        with self.assertRaises(SystemExit):
+            rb.select_cases("dev", [holdout_case])
+
+
+class ArmTest(unittest.TestCase):
+    def test_engine_is_a_pinned_release(self):
         self.assertEqual(rb.mortis_command()[-3:], ["--from", rb.PROTOCOL["engine_package"], "mortis"])
         self.assertRegex(rb.PROTOCOL["engine_package"], r"^mortis-engine==\d+\.\d+\.\d+$")
+        self.assertIn(rb.PROTOCOL["engine_package"], rb.launcher_command())
+
+    def test_every_arm_uses_supported_keys(self):
+        for name in rb.PROTOCOL["arms"]:
+            rb.arm_config(name)
+        with self.assertRaises(SystemExit):
+            rb.arm_config("missing")
+
+    def test_baseline_uses_the_plain_cli(self):
+        arm = rb.arm_config("baseline")
+        self.assertIsNone(rb.arm_overrides(arm, CASE))
+        self.assertEqual(rb.arm_env(arm, CASE), {})
+        self.assertEqual(rb.review_command({}), rb.mortis_command())
+
+    def test_combo_merges_the_arms_it_extends(self):
+        combo = rb.arm_config("combo")
+        self.assertEqual(combo["overrides"]["review_sensitivity"], "broad")
+        self.assertIn("**/test_*.py", combo["overrides"]["rules"]["include"])
+        self.assertEqual(combo["flags"], ["--second-pass"])
+        self.assertIn("RB_REVIEW_OVERRIDES", rb.arm_env(combo, CASE))
+
+    def test_wide_arm_selects_the_prompt_variant(self):
+        env = rb.arm_env(rb.arm_config("wide"), CASE)
+        self.assertEqual(env, {"RB_PROMPT_VARIANT": "W"})
+        self.assertEqual(rb.review_command(env), rb.launcher_command())
+
+    def test_pr_text_arm_sets_a_bounded_background(self):
+        texts = {CASE["id"]: {"title": "Fix cache", "body": "x" * 30000}}
+        overrides = rb.arm_overrides({"pr_text": True, "overrides": {"review_sensitivity": "broad"}}, CASE, texts)
+        self.assertEqual(overrides["review_sensitivity"], "broad")
+        self.assertTrue(overrides["background"].startswith("Pull request title: Fix cache"))
+        self.assertEqual(len(overrides["background"]), rb.BACKGROUND_LIMIT)
+
+    def test_tests_arm_includes_default_test_files(self):
+        include = rb.arm_config("tests")["overrides"]["rules"]["include"]
+        self.assertIn("**/test_*.py", include)
+        self.assertIn("**/src/test/java/**", include)
+
+
+class MissTest(unittest.TestCase):
+    GOLDEN = {"file": "src/a.py", "start_line": 20, "end_line": 22}
+
+    def report(self, **extra):
+        return {"coverage": {"selected": [{"path": "src/a.py"}], "failed": []}, **extra}
+
+    def test_causes(self):
+        cause = rb.miss_cause
+        self.assertEqual(cause(self.GOLDEN, 0, {0}, {}, {}), "covered")
+        excluded = {"excluded_files": [{"path": "src/a.py", "reason": "excluded"}]}
+        self.assertEqual(cause(self.GOLDEN, 0, set(), excluded, {"src/a.py": "default_test"}), "excluded:default_test")
+        self.assertEqual(cause(self.GOLDEN, 0, set(), {"coverage": {"selected": []}}, {}), "not_in_review_scope")
+        self.assertEqual(cause(self.GOLDEN, 0, set(), self.report(), {}), "no_candidate_in_file")
+        near = self.report(findings=[{"path": "src/a.py", "start_line": 25, "end_line": 30}])
+        self.assertEqual(cause(self.GOLDEN, 0, set(), near, {}), "published_nearby_other_issue")
+        rejected = self.report(candidates=[{"snapshot": {"path": "src/a.py", "start_line": 18, "end_line": 19},
+                                            "result": {"verdict": "rejected"}}])
+        self.assertEqual(cause(self.GOLDEN, 0, set(), rejected, {}), "candidate_nearby_rejected")
+        far = self.report(candidates=[{"snapshot": {"path": "src/a.py", "start_line": 200, "end_line": 210},
+                                       "result": {"verdict": "confirmed"}}])
+        self.assertEqual(cause(self.GOLDEN, 0, set(), far, {}), "same_file_other_issue")
+
+    def test_directory_exclusion_matches_children(self):
+        self.assertEqual(rb.excluded_reason("src/.agents/x.md", {"src/.agents": "mandatory_exclusion"}),
+                         "mandatory_exclusion")
+        self.assertIsNone(rb.excluded_reason("src/agents.py", {"src/agent": "x"}))
 
 
 if __name__ == "__main__":

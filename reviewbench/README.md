@@ -8,13 +8,40 @@ The score is a private offline run of the public judging CLI. It is not a leader
 
 1. `prepare` freezes the 25 cases in [`harness/manifest.json`](harness/manifest.json) from `corpus/test/test.json` at the pinned commit.
 2. `fetch` gets each case's base and head commits into one plain repository per source repository under `.local/reviewbench/repos/`. It uses the `review-bench/<owner>_<repo>` mirror, which is the judge's copy, and uses upstream only when the mirror lacks a commit. It never checks out or runs repository code.
-3. `preview` runs `mortis review --preview` on each case with temporary configuration and state. It needs no connection.
-4. `run` reviews each case through the selected saved connection. It refuses to start without `--authorized-live`. Engine flags are frozen in [`harness/protocol.json`](harness/protocol.json).
-5. `adapt` writes one file per case in the ReviewBench [judging input format](https://github.com/review-bench/ReviewBench/blob/main/docs/JUDGING_INPUT.md). Each finding message is the `content` of one report finding. A case without a report gets an empty findings file, so it stays in every recall denominator. (The judge drops a PR that has no file.)
+3. `preview` runs `mortis review --preview` on each case with temporary configuration and state. It needs no connection. Output goes to `.local/reviewbench/preview/<package>/<arm>/`.
+4. `run` reviews each case through the selected saved connection. It refuses to start without `--authorized-live`. Engine flags are frozen in [`harness/protocol.json`](harness/protocol.json). A label holds one arm and one engine package; `run` refuses to mix them.
+5. `adapt` writes one file per case of the chosen set in the ReviewBench [judging input format](https://github.com/review-bench/ReviewBench/blob/main/docs/JUDGING_INPUT.md). Each finding message is the `content` of one report finding. A case without a report gets an empty findings file, so it stays in every recall denominator. (The judge drops a PR that has no file.) `--all-candidates` also writes the diagnostic arm `<label>-all-candidates` with every assessed candidate, including rejected and uncertain ones; use it only to measure the assessment ceiling.
 6. The unmodified ReviewBench judge (`npm run judge`) matches, classifies and scores the findings.
-7. `score` records the judge results with the engine, input and judge provenance.
+7. `misses` explains, without an LLM, why each golden TP of a judged run was not covered: excluded file (with the preview's detailed reason), outside the review scope, failed file, a published finding nearby that describes another issue, a rejected or uncertain candidate nearby, another issue in the same file, or no candidate in the file. Nearby means the same file and line ranges within 5 lines.
+8. `compare` prints judged labels side by side (grounded, augmented and high-severity F1, micro and macro) and the covered golden TPs per PR. It warns when labels were judged on different PR sets or with different judge models.
+9. `score` records the judge results with the engine, arm, set, input and judge provenance.
 
-The engine is always the PyPI release named in `protocol.json` (`uvx --isolated --from mortis-engine==<version> mortis`), never a local checkout. The engine sees only Git objects. It has no PR title or description and no network path to the upstream PR discussion. The golden set stays in the ReviewBench checkout.
+The engine is always the PyPI release named in `protocol.json` (`uvx --isolated --from mortis-engine==<version> mortis`), never a local checkout. The engine sees only Git objects, plus the PR title and description in the `pr-text` arm. It has no network path to the upstream PR discussion. The golden set stays in the ReviewBench checkout.
+
+## Experiments
+
+`protocol.json` freezes a `dev` subset of 12 cases and its `acceptance` rule. `holdout` is every other case. Compare arms on `dev`; run only the selected arm on `holdout`, so the result is not fitted to the cases that measure it.
+
+Arms are named in `protocol.json`. An arm can add repository settings (`overrides`), CLI flags (`flags`) or the PR title and description as the `background` setting (`pr_text`). Settings run through [`harness/mortis_with.py`](harness/mortis_with.py) with the same released package; the CLI validates them with the strict `RepoSettings` model, as for a trusted `mortis.toml`. The `pr-text` arm treats author text as trusted project background, so it is an experiment, not a product design.
+
+| Arm | Change |
+| --- | --- |
+| `baseline` | Protocol flags only |
+| `broad` | `review_sensitivity = "broad"` |
+| `second-pass` | `--second-pass` |
+| `pr-text` | PR title and description as `background` |
+| `tests` | `rules.include` with the engine's default test patterns, so test files become review targets |
+
+Run the baseline twice on `dev` first: the difference between the two runs is the noise floor in the acceptance rule.
+
+```sh
+python3 -B reviewbench/harness/rb.py preview --arm tests --set dev            # offline scope check
+python3 -B reviewbench/harness/rb.py run --connection <connection> --label <label> --arm broad --set dev --authorized-live
+python3 -B reviewbench/harness/rb.py adapt --label <label> --set dev [--all-candidates]
+# judge ../findings/<label> as below, then:
+python3 -B reviewbench/harness/rb.py misses --label <label>
+python3 -B reviewbench/harness/rb.py compare <baseline-label> <baseline-repeat-label> <label>
+```
 
 ## Commands
 
@@ -53,13 +80,14 @@ PI_CODING_AGENT_DIR=$PWD/../judge-config npm run judge -- --candidate ../finding
   --provider anthropic --model claude-sonnet-5 --repo-dir ../judge-repos \
   --output ../scoring/<label>/results.json --concurrency 4 --limit 1   # smoke test; drop --limit for all 25
 cd -
-python3 -B reviewbench/harness/rb.py score --label <label> \
+python3 -B reviewbench/harness/rb.py score --label <label> --set <set> \
   --results .local/reviewbench/scoring/<label>/results.json --output reviewbench/results/reviewbench-YYYY-MM-DD.json
 ```
 
 ## Known scope facts
 
-- `AA-Factory_aafactory-prototype_17` only adds a test file. Mortis excludes test files by default (`default_test`), so it reviews no files there and gets zero recall on its 17 golden findings.
+- `AA-Factory_aafactory-prototype_17` only adds a test file. Mortis excludes test files by default (`default_test`), so it reviews no files there and gets zero recall on its 9 golden TPs.
+- Mandatory exclusions remove agent-instruction files (`AGENTS.md`, `.agents/`) and any path containing `credential`, `password` or `secret`, including program source such as `crates/credential/src/*.rs`. They cannot be overridden by settings.
 - `simnaut_emdash_2` preview exits 2 only because the affected-caller lookup is partial. The plan has 314 files in 34 batches, with no limit reason.
 - `golden/` producers include `ccr` and `llm_review`. Mortis did not produce any golden findings.
 
@@ -67,7 +95,7 @@ python3 -B reviewbench/harness/rb.py score --label <label> \
 
 - Compare only with runs judged by the same judge model at the same ReviewBench commit. The leaderboard uses Claude Sonnet 5.
 - The leaderboard ranks by grounded F1 on high-severity findings over 219 PRs and three rounds. One run on 25 PRs does not measure run-to-run or judge variance and is not comparable with leaderboard rows.
-- `try-agent.sh` and the portal give the reviewer the PR title and body. Mortis reviews a local commit comparison without PR text.
+- `try-agent.sh` and the portal give the reviewer the PR title and body. Mortis reviews a local commit comparison without PR text, except in the `pr-text` arm.
 - The PRs and their reviews are public. Models can know them.
 
 See the [results](results/README.md) for recorded runs.
