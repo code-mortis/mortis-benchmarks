@@ -5,6 +5,11 @@ L (looser): confirm a defect that the supplied source makes likely under normal 
             interleaving. Missing context that could only confirm, not rebut, a defect no longer forces uncertain.
             Speculative future changes, preference-only refactoring and disproven claims stay rejected.
 
+I (importance): on top of Engine 7e701d2 (which contains L), also reject defects a maintainer would not act on
+            before merge, such as defensive checks without a demonstrated failing input.
+D (refute): on top of Engine 7e701d2, a confirmed assessment gets a second, independent assessment that tries to
+            refute it; the finding is published only if the second assessment also confirms it.
+
 Each replacement asserts that the original text exists, so an Engine change cannot turn a variant into a no-op.
 The variant patches the Engine text before 7e701d2; Engine 7e701d2 already contains L.
 """
@@ -30,9 +35,38 @@ def _swap(text, old, new):
     return text.replace(old, new)
 
 
-def apply(variant):
-    from mortis_engine.review import assessment, policy
+IMPORTANCE = (
+    "Also reject a correct claim that a maintainer would not act on before merge: a missing defensive check "
+    "(null check, timeout, size limit, error handling or input validation) without a supplied caller or input "
+    "that reaches the failure, a design or consistency preference, or minor hardening. Say so in explanation. "
+)
+REFUTE = (
+    "\n\nA previous assessment confirmed this proposal. Independently try to refute it: look for supplied guards, "
+    "callers, types, documented semantics and recovery paths that prevent the failure, and for a trigger that "
+    "current callers cannot produce. Confirm only if the failure survives this check; otherwise reject or remain "
+    "uncertain with the counterevidence."
+)
 
+
+def apply(variant):
+    from mortis_engine.review import assessment, policy, workflows
+
+    if variant == "I":
+        anchor = "Reject speculative future changes, preference-only refactoring "
+        assessment.INSTRUCTIONS = _swap(assessment.INSTRUCTIONS, anchor, IMPORTANCE + anchor)
+        return
+    if variant == "D":
+        ask = workflows._ask
+
+        async def second_opinion(session, stage, key, context, instructions, schema, validator, options):
+            result = await ask(session, stage, key, context, instructions, schema, validator, options)
+            if stage != "assessment" or result.get("verdict") != "confirmed" or result.get("required_paths") \
+                    or result.get("required_base_paths"):
+                return result
+            return await ask(session, stage, f"{key}:refute", context, instructions + REFUTE, schema, validator, options)
+
+        workflows._ask = second_opinion
+        return
     if variant != "L":
         raise SystemExit(f"Unknown assessment variant {variant!r}")
     assessment.INSTRUCTIONS = _swap(_swap(assessment.INSTRUCTIONS, CONFIRM, CONFIRM_L), MISSING, MISSING_L)

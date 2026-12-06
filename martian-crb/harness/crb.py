@@ -409,7 +409,7 @@ def main():
     p.add_argument("--second-pass", action="store_true")
     p.add_argument("--sensitivity", choices=["low_noise", "balanced", "broad"])
     p.add_argument("--prompt-variant", choices=["A", "B", "C"])
-    p.add_argument("--assessment-variant", choices=["L"])
+    p.add_argument("--assessment-variant", choices=["L", "I", "D"])
     p.add_argument("--isolated-state", action="store_true")
     p.add_argument("--authorized-live", action="store_true")
     p = sub.add_parser("adapt")
