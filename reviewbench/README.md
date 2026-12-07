@@ -33,6 +33,9 @@ Arms are named in `protocol.json`. An arm can add repository settings (`override
 | `tests` | `rules.include` with the engine's default test patterns, so test files become review targets |
 | `hunks` | Prompt variant H: discovery examines each changed hunk and function and reports every distinct defect |
 | `gs-scope` | `rules.include` for `**/*.gs`, so Apps Script files become review targets |
+| `refute` | Prompt variant R: assessment keeps a plausible candidate unless the supplied source refutes it |
+| `graph` | `--graph`: source of imported and importing files from the local parser image (`mortis graph build`) |
+| `lenses` | Prompt variant L: one parallel specialist discovery request for each batch (contracts, state, failure paths), at most 4 findings, dropped on an output limit |
 
 Run the baseline twice on `dev` first: the difference between the two runs is the noise floor in the acceptance rule.
 

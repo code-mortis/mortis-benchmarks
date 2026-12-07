@@ -110,6 +110,23 @@ class ArmTest(unittest.TestCase):
         self.assertIn("H", prompt_variants.VARIANTS)
         self.assertTrue(prompt_variants.NOMINATE_H.endswith(prompt_variants.NOMINATE))
 
+    def test_alternative_arms(self):
+        self.assertEqual(rb.arm_env(rb.arm_config("refute"), CASE), {"RB_PROMPT_VARIANT": "R"})
+        self.assertEqual(rb.arm_env(rb.arm_config("lenses"), CASE), {"RB_PROMPT_VARIANT": "L"})
+        self.assertEqual(rb.arm_config("graph")["flags"], ["--graph"])
+
+    def test_lens_outcomes_merge_into_completed_base_units_only(self):
+        import prompt_variants as v
+        a, b = {"path": "x.py", "start_line": 1}, {"path": "x.py", "start_line": 9}
+        merged, added = v.merge_lens_outcomes({
+            "u1": {"status": "completed", "comments": [a]}, "u1:lens": {"status": "completed", "comments": [a, b]},
+            "u2": {"status": "failed", "error": "x"}, "u2:lens": {"status": "completed", "comments": [b]},
+            "u3": {"status": "completed", "comments": []}, "u3:lens": {"status": "failed", "error": "x"}})
+        self.assertEqual(set(merged), {"u1", "u2", "u3"})
+        self.assertEqual(merged["u1"]["comments"], [a, b])
+        self.assertEqual(added, 1)
+        self.assertEqual(merged["u2"], {"status": "failed", "error": "x"})
+
     def test_pr_text_arm_sets_a_bounded_background(self):
         texts = {CASE["id"]: {"title": "Fix cache", "body": "x" * 30000}}
         overrides = rb.arm_overrides({"pr_text": True, "overrides": {"review_sensitivity": "broad"}}, CASE, texts)

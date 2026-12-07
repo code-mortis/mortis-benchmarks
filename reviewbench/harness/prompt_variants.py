@@ -9,6 +9,12 @@ W (wide): discovery also nominates the non-runtime issues that the ReviewBench g
 H (hunks): discovery examines each changed hunk and changed function in turn and reports every distinct defect,
            instead of stopping after the first defect in a unit. Scope, policy and assessment stay unchanged.
 
+R (refute): assessment keeps a plausible candidate unless the supplied source refutes its trigger or consequence.
+           Doubt about likelihood, severity or intent is no longer a reason to reject. Discovery is unchanged.
+L (lenses): each discovery batch gets one parallel specialist request with three narrow lenses (broken or
+           inconsistent contracts, state and lifecycle, failure paths), one evidence round and at most 4 findings.
+           Its new candidates join the batch's units before assessment. Runs at the same time as discovery.
+
 Each replacement asserts that the original text exists, so an Engine change cannot turn a variant into a no-op.
 The texts are those of mortis-engine 0.1.14 (prompt mortis-pr-prompt/v3, assessment mortis-assessment/v2).
 """
@@ -49,7 +55,66 @@ NOMINATE_H = ("Examine each changed hunk and each changed function of the assign
               "distinct defect you find there; do not stop after the first defect in a unit, and report distinct "
               "defects on shared lines as separate findings. " + NOMINATE)
 
-VARIANTS = ("W", "H")
+CONFIRM_R = CONFIRM + (
+    "Keep is the default: when the supplied source makes the defect plausible, confirm it unless the supplied source "
+    "refutes its trigger or consequence, for example with a guard, a type, a documented contract or a recovery path "
+    "that prevents it. Doubt about likelihood, severity or the author's intent is not a reason to reject. ")
+
+LENS_KEY = ":lens"
+LENS = (" This is a parallel specialist discovery request, not the general review. Check the assigned units only "
+        "for these three kinds of defects: (1) contracts that the change breaks or that changed files disagree on: "
+        "signatures, return values, error and status values, configuration keys, schema or API fields, and their "
+        "callers and consumers; (2) state and lifecycle: shared or persisted state, caching, ordering, concurrency, "
+        "idempotency, cleanup and resource release; (3) failure paths: invalid, empty or boundary inputs, errors that "
+        "are swallowed or reported as success, and partial failure. Report at most 4 findings, the most important "
+        "first. An empty result is valid. Keep the original scope and evidence requirements.")
+
+VARIANTS = ("W", "H", "R", "L")
+
+
+def lens_batches(engine, prepared):
+    """One specialist copy of each batch, with its own task and unit keys so its outcome stays separate."""
+    import json
+    from dataclasses import replace
+
+    from mortis_engine.schemas import Message
+
+    copies = []
+    for batch in prepared:
+        if batch.error or batch.request is None:
+            continue
+        key = batch.key + LENS_KEY
+        units = [replace(unit, key=unit.key + LENS_KEY) for unit in batch.units]
+        payload = json.loads(batch.request.messages[0].content)
+        payload["task_key"] = key
+        for unit in payload["assigned_units"]:
+            unit["key"] += LENS_KEY
+        request = batch.request.model_copy(update={
+            "messages": [Message(role="user", content=json.dumps(payload, ensure_ascii=False))],
+            "output_schema": engine.output_schema(key, units, source_code_policy=batch.source_code_policy),
+            "session_id": key, "instructions": batch.request.instructions + LENS})
+        copies.append(replace(batch, key=key, units=units, request=request, options={**batch.options, "effort": "low"},
+                              affected_sites={k + LENS_KEY: v for k, v in batch.affected_sites.items()}))
+    return copies
+
+
+def merge_lens_outcomes(outcomes):
+    """Exact-duplicate-free union of each completed lens unit into its completed base unit."""
+    import json
+
+    merged, added = {k: v for k, v in outcomes.items() if not k.endswith(LENS_KEY)}, 0
+    for key, value in outcomes.items():
+        base = merged.get(key[:-len(LENS_KEY)]) if key.endswith(LENS_KEY) else None
+        if not base or value.get("status") != "completed" or base.get("status") != "completed":
+            continue
+        comments = list(base.get("comments", []))
+        seen = {json.dumps(c, sort_keys=True) for c in comments}
+        for comment in value.get("comments", []):
+            if json.dumps(comment, sort_keys=True) not in seen:
+                comments.append(comment)
+                added += 1
+        merged[key[:-len(LENS_KEY)]] = {**base, "comments": comments}
+    return merged, added
 
 
 def _swap(text, old, new):
@@ -62,6 +127,32 @@ def apply(variant):
 
     if variant not in VARIANTS:
         raise SystemExit(f"Unknown prompt variant {variant!r}")
+    if variant == "R":  # assessment prompt only
+        assessment.INSTRUCTIONS = _swap(assessment.INSTRUCTIONS, CONFIRM, CONFIRM_R)
+        return
+    if variant == "L":  # extra parallel discovery requests, merged before assessment
+        prepare, report = engine.prepare_batches, engine._report
+
+        def prepare_with_lenses(*args, **kwargs):
+            prepared = prepare(*args, **kwargs)
+            return prepared + lens_batches(engine, prepared)
+
+        def report_without_lenses(plan, prepared, outcomes, **kwargs):
+            merged, added = merge_lens_outcomes(outcomes)
+            status, value, comments = report(plan, [b for b in prepared if not b.key.endswith(LENS_KEY)], merged, **kwargs)
+            value["lens"] = {"added_candidates": added, "units": {k: v.get("status") for k, v in outcomes.items()
+                                                                  if k.endswith(LENS_KEY)}}
+            return status, value, comments
+
+        recover = engine._recovery_batches
+
+        def recover_except_lenses(batch, *args, **kwargs):
+            # An output-limit split would resend the full input once per unit; a lens is optional, so drop it.
+            return None if batch.key.endswith(LENS_KEY) else recover(batch, *args, **kwargs)
+
+        engine.prepare_batches, engine._report = prepare_with_lenses, report_without_lenses
+        engine._recovery_batches = recover_except_lenses
+        return
     if variant == "H":  # discovery prompt only
         engine.INSTRUCTIONS = _swap(engine.INSTRUCTIONS, NOMINATE, NOMINATE_H)
         return
