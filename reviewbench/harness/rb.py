@@ -97,7 +97,7 @@ def repo_dir(case):
 
 
 def mortis_command(package=None):
-    """The released engine from PyPI, never a local checkout."""
+    """The released engine from PyPI, or a wheel built from a recorded engine commit (run --package)."""
     return ["uvx", "--isolated", "--from", package or PROTOCOL["engine_package"], "mortis"]
 
 
@@ -281,7 +281,9 @@ def run(args):
     if not args.authorized_live:
         raise SystemExit("Live provider runs need --authorized-live (explicit user authorization).")
     arm = arm_config(args.arm)
-    package = PROTOCOL["engine_package"]
+    package = args.package or PROTOCOL["engine_package"]
+    if args.package and not Path(args.package).is_file():
+        raise SystemExit(f"{args.package} is not a built wheel")
     cases = select_cases(args.set, args.only)
     out = LOCAL / "runs" / args.label
     out.mkdir(parents=True, exist_ok=True)
@@ -307,6 +309,7 @@ def run(args):
             code = subprocess.run(cmd, env={**env, **rb_env}, stdout=stdout, stderr=stderr).returncode
         meta = {"exit": code, "wall_seconds": round(time.time() - started, 1), "connection": args.connection,
                 "engine_package": package, "arm": args.arm, "set": args.set,
+                "engine_package_sha256": sha256(package) if args.package else None,
                 "prompt_variant": arm.get("prompt_variant"),
                 "overrides_sha256": hashlib.sha256(rb_env["RB_REVIEW_OVERRIDES"].encode()).hexdigest()
                 if "RB_REVIEW_OVERRIDES" in rb_env else None}
@@ -599,6 +602,8 @@ def main():
     p.add_argument("--arm", default="baseline")
     p.add_argument("--jobs", type=int, default=PROTOCOL["jobs"])
     p.add_argument("--authorized-live", action="store_true")
+    p.add_argument("--package", help="a wheel built from an unreleased engine commit, as a path relative to the "
+                                     "benchmarks root; the run meta records it and its sha256")
     subset(p)
     p = sub.add_parser("adapt")
     p.add_argument("--label", required=True)
