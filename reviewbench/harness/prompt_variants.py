@@ -6,6 +6,9 @@ W (wide): discovery also nominates the non-runtime issues that the ReviewBench g
           an issue when current source verifies it, instead of requiring a runtime trigger. Speculation, pure
           formatting preferences and optional improvements stay excluded.
 
+H (hunks): discovery examines each changed hunk and changed function in turn and reports every distinct defect,
+           instead of stopping after the first defect in a unit. Scope, policy and assessment stay unchanged.
+
 Each replacement asserts that the original text exists, so an Engine change cannot turn a variant into a no-op.
 The texts are those of mortis-engine 0.1.14 (prompt mortis-pr-prompt/v3, assessment mortis-assessment/v2).
 """
@@ -42,7 +45,11 @@ CONFIRM_W = CONFIRM + (
     "maintainability problem the change introduces. For these, the trigger is the situation in which the problem "
     "matters and the consequence is its concrete cost. ")
 
-VARIANTS = ("W",)
+NOMINATE_H = ("Examine each changed hunk and each changed function of the assigned unit in turn, and report every "
+              "distinct defect you find there; do not stop after the first defect in a unit, and report distinct "
+              "defects on shared lines as separate findings. " + NOMINATE)
+
+VARIANTS = ("W", "H")
 
 
 def _swap(text, old, new):
@@ -55,6 +62,9 @@ def apply(variant):
 
     if variant not in VARIANTS:
         raise SystemExit(f"Unknown prompt variant {variant!r}")
+    if variant == "H":  # discovery prompt only
+        engine.INSTRUCTIONS = _swap(engine.INSTRUCTIONS, NOMINATE, NOMINATE_H)
+        return
     text = engine.INSTRUCTIONS
     for old, new in ((SCOPE, SCOPE_W), (NOMINATE, NOMINATE_W), (STYLE, STYLE_W)):
         text = _swap(text, old, new)

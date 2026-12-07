@@ -13,7 +13,7 @@ The score is a private offline run of the public judging CLI. It is not a leader
 5. `adapt` writes one file per case of the chosen set in the ReviewBench [judging input format](https://github.com/review-bench/ReviewBench/blob/main/docs/JUDGING_INPUT.md). Each finding message is the `content` of one report finding. A case without a report gets an empty findings file, so it stays in every recall denominator. (The judge drops a PR that has no file.) `--all-candidates` also writes the diagnostic arm `<label>-all-candidates` with every assessed candidate, including rejected and uncertain ones; use it only to measure the assessment ceiling.
 6. The unmodified ReviewBench judge (`npm run judge`) matches, classifies and scores the findings.
 7. `misses` explains, without an LLM, why each golden TP of a judged run was not covered: excluded file (with the preview's detailed reason), outside the review scope, failed file, a published finding nearby that describes another issue, a rejected or uncertain candidate nearby, another issue in the same file, or no candidate in the file. Nearby means the same file and line ranges within 5 lines.
-8. `compare` prints judged labels side by side (grounded, augmented and high-severity F1, micro and macro) and the covered golden TPs per PR. It warns when labels were judged on different PR sets or with different judge models.
+8. `compare` prints judged labels side by side (grounded, augmented and high-severity F1, micro and macro) and the covered golden TPs per PR, the core recall (golden TPs in correctness, reliability, security and performance, the categories the Engine prompt targets) and the known tokens of each label. It warns when labels were judged on different PR sets or with different judge models.
 9. `score` records the judge results with the engine, arm, set, input and judge provenance.
 
 The engine is always the PyPI release named in `protocol.json` (`uvx --isolated --from mortis-engine==<version> mortis`), never a local checkout. The engine sees only Git objects, plus the PR title and description in the `pr-text` arm. It has no network path to the upstream PR discussion. The golden set stays in the ReviewBench checkout.
@@ -31,6 +31,8 @@ Arms are named in `protocol.json`. An arm can add repository settings (`override
 | `second-pass` | `--second-pass` |
 | `pr-text` | PR title and description as `background` |
 | `tests` | `rules.include` with the engine's default test patterns, so test files become review targets |
+| `hunks` | Prompt variant H: discovery examines each changed hunk and function and reports every distinct defect |
+| `gs-scope` | `rules.include` for `**/*.gs`, so Apps Script files become review targets |
 
 Run the baseline twice on `dev` first: the difference between the two runs is the noise floor in the acceptance rule.
 

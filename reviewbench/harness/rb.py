@@ -514,6 +514,10 @@ def misses(args):
 
 # --- compare -----------------------------------------------------------------
 
+# The runtime defect categories that the Engine prompt targets; the golden set also holds other review issues.
+CORE_CATEGORIES = {"correctness", "reliability", "security", "performance"}
+
+
 def fbeta(p, r, beta=1):
     if p is None or r is None or not (p or r):
         return None
@@ -558,12 +562,20 @@ def compare(args):
         print(f"{label[:34]:34s} {s['prs'] or 0:3d} {findings:5d} | "
               f"{pct(mi['gp'])} {pct(mi['gr'])} {pct(mi['gf1'])} {pct(mi['high_gf1'])} {pct(mi['ap'])} {pct(mi['ar'])} | "
               f"{pct(ma['gp'])} {pct(ma['gr'])} {pct(ma['gf1'])} {pct(ma['high_gf1'])}")
-    print("\nCovered golden TPs per PR")
+    print(f"\n{'label':34s} core recall (correctness, reliability, security, performance), known tokens")
     per_label = {}
     for label in loaded:
         per_label[label] = collections.Counter()
-        for row in miss_rows(label):
+        rows = miss_rows(label)
+        for row in rows:
             per_label[label][row["pr"]] += row["cause"] == "covered"
+        core = [r for r in rows if r["category"] in CORE_CATEGORIES]
+        tokens = 0
+        for pr in per_label[label]:
+            for request in (read_report(LOCAL / "runs" / label / f"{pr}.json").get("usage") or {}).get("requests") or []:
+                tokens += (request.get("usage") or {}).get("total_tokens") or 0
+        print(f"{label[:34]:34s} {sum(r['cause'] == 'covered' for r in core):3d}/{len(core)}  {tokens / 1e6:.2f}M")
+    print("\nCovered golden TPs per PR")
     totals = collections.Counter(r["pr"] for r in miss_rows(args.labels[0]))
     print(f"{'PR':46s} {'gold':>4s} " + " ".join(f"{label[:12]:>12s}" for label in loaded))
     for pr in sorted(totals):

@@ -104,6 +104,12 @@ class ArmTest(unittest.TestCase):
         self.assertEqual(env, {"RB_PROMPT_VARIANT": "W"})
         self.assertEqual(rb.review_command(env), rb.launcher_command())
 
+    def test_hunks_arm_selects_the_discovery_variant(self):
+        self.assertEqual(rb.arm_env(rb.arm_config("hunks"), CASE), {"RB_PROMPT_VARIANT": "H"})
+        import prompt_variants
+        self.assertIn("H", prompt_variants.VARIANTS)
+        self.assertTrue(prompt_variants.NOMINATE_H.endswith(prompt_variants.NOMINATE))
+
     def test_pr_text_arm_sets_a_bounded_background(self):
         texts = {CASE["id"]: {"title": "Fix cache", "body": "x" * 30000}}
         overrides = rb.arm_overrides({"pr_text": True, "overrides": {"review_sensitivity": "broad"}}, CASE, texts)

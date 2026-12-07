@@ -55,6 +55,7 @@
   "acceptance": "An arm beats baseline only when its dev grounded recall gain exceeds the difference between two baseline runs on dev and its micro grounded precision stays at or above 0.70. Only the selected arm runs on holdout.",
   "arms_note": "Arms combo and wide were added on 2026-12-06 after the first five dev arms, before they ran. wide applies prompt_variants.py variant W in memory. Arms run the same released package through mortis_with.py, which adds repository settings in memory as the CLI would after reading a trusted mortis.toml. pr_text puts the PR title and description into the background setting; this treats author text as trusted project background and is an experiment only, not a product design.",
   "arms_note_2026_12_07": "Arm second-pass-candidates was added on 2026-12-07 for the unreleased engine branch feat/second-pass-selection, run from a built wheel with run --package. That branch also reviews test files by default.",
+  "arms_note_2026_12_07b": "Arms hunks and gs-scope were added on 2026-12-07 for the screen set, before they ran, from the recall miss analysis: most missed golden TPs are in reviewed files that already have a candidate, and Apps Script .gs files are excluded as unsupported_source. hunks applies prompt_variants.py variant H (discovery prompt only). gs-scope adds a rules.include for **/*.gs and changes only the PRs that have .gs files.",
   "arms": {
     "baseline": {},
     "broad": {"overrides": {"review_sensitivity": "broad"}},
@@ -72,6 +73,8 @@
       "**/__tests__/**"
     ]}}},
     "combo": {"extends": ["broad", "second-pass", "tests"]},
-    "wide": {"prompt_variant": "W"}
+    "wide": {"prompt_variant": "W"},
+    "hunks": {"prompt_variant": "H"},
+    "gs-scope": {"overrides": {"rules": {"include": ["**/*.gs"]}}}
   }
 }

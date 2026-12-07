@@ -67,3 +67,27 @@ The two baseline runs differ by 3 golden true positives. That is the noise level
 - **Deviation from the rerun rule:** 4 holdout PRs (PROTRIDER, LANdalf, agents-config, Mcp-Docker) first failed in 1 to 2 seconds with `provider_error` on every file when the quota was empty. They were run again. The rule allows a rerun only for a failure before any provider request, and these PRs had sent refused requests. Without these 4 PRs, the result is 36 against 30 golden true positives.
 - In the holdout `second-pass` run, `emdash` reviewed only 96 of 314 files because of `usage_unknown` and `provider_http_503` errors. It was not run again. Both arms find 0 of its 6 golden true positives. `Codebase-Conversion` ended with 16 stage errors when the quota ran out, and `pika` lost the second pass on 7 files. The token total of this run is therefore a lower bound.
 - In the `combo` dev run, `ForgeMap` lost its second pass to provider 503 errors and published 0 findings; one request has unknown consumption.
+
+## Screen set arms on `mortis-engine==0.1.16` (2026-12-07)
+
+One file per judged run: `reviewbench-2026-12-07-screen-0.1.16-<arm>.json`.
+
+- **Evidence:** live engine runs with the released package, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Question:** does a cheaper arm than `--second-pass` raise recall on the `screen` set? The arms `hunks` (prompt variant H) and `gs-scope` were added to `harness/protocol.json` before they ran.
+- **Inputs:** the frozen 15-PR `screen` subset of `harness/screen_manifest.json`, 144 golden true positives, 57 of them in the core categories (correctness, reliability, security, performance).
+- **Engine:** `mortis-engine==0.1.16` from PyPI (`run --package mortis-engine==0.1.16`); connection `opencode-go`, model `muse-spark-1.3-contributor`; the protocol flags.
+- **Judge:** `opencode-go/muse-spark-1.3-contributor`, one judge pass per run. **This is not the protocol judge (Claude Sonnet 5)**, so these results are comparable only with each other, not with the dev and holdout tables above.
+- **Harness:** revision `b4e38a5` with the `hunks` and `gs-scope` arms and the `compare` core recall as uncommitted working-tree changes.
+
+| Arm | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `baseline` run a | 16 | 92.9% | 11.8% | 17 | 11/57 | 1.34M |
+| `baseline` run b | 15 | 100.0% | 13.2% | 19 | 16/57 | 1.38M |
+| `second-pass` | 19 | 93.3% | 11.8% | 17 | 11/57 | 3.05M |
+| `hunks` run a | 20 | 93.3% | 12.5% | 18 | 16/57 | 1.99M |
+| `hunks` run b | 19 | 93.3% | 11.1% | 16 | 10/57 | 2.20M |
+
+- **Result:** no arm is outside the baseline variation. The two baseline runs differ by 2 golden TPs overall and by 5 core golden TPs. `hunks` publishes about 25% more findings for about 55% more tokens, but these findings do not match more golden TPs. `hunks` fails.
+- **Calibration:** `second-pass` passed on dev and holdout, but shows no gain on `screen`. The screen set does not reproduce the dev and holdout ranking, so it is not yet a valid pre-check. Possible causes: the different judge, small PRs (about 5 units each), and per-PR swings of up to 4 golden TPs between runs of the same arm (`blamechris_chroxy_2266`).
+- **`gs-scope`:** run only on `fernando-msa_bacula-log-archiver_1`, 80k tokens, not judged because it published 0 findings. Discovery nominated 3 defects in `bacula-log-archiver.gs` that match golden TPs (HTML injection, file name collisions, unbounded `getThreads()`). Assessment rejected all 3 on attribution: the lines are unchanged context, so the defects are pre-existing. 8 of the 13 golden TPs of this PR have scope `pre-existing`. There is no results file for this arm.
+- **Limits:** one judge pass per run. The first judge attempts failed because the judge key was missing from the environment; the engine reports were not changed, and only the judge ran again.
