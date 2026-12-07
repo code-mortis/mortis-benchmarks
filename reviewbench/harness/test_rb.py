@@ -51,6 +51,23 @@ class SubsetTest(unittest.TestCase):
         self.assertFalse(dev & holdout)
         self.assertEqual(dev | holdout, {c["id"] for c in rb.select_cases("all")})
 
+    def test_screen_select_skips_test_prs_test_repos_and_large_prs(self):
+        def pr(nwo, number, lines):
+            return {"repo": f"https://github.com/{nwo}", "nwo": nwo, "pr_number": number, "lines_added": lines}
+        test = [pr("t/a", 1, 10)]
+        corpus = [*test, pr("T/A", 2, 10), pr("o/big", 3, 301), *[pr(f"o/r{i}", i, 300) for i in range(5)]]
+        chosen = rb.screen_select(corpus, test, size=3)
+        self.assertEqual(len(chosen), 3)
+        self.assertTrue(all(e["nwo"].startswith("o/r") for e in chosen))
+        self.assertEqual(chosen, rb.screen_select(list(reversed(corpus)), test, size=3))
+
+    def test_screen_set_is_outside_the_test_set(self):
+        screen = rb.select_cases("screen")
+        self.assertEqual(len(rb.load_manifest(rb.SCREEN_MANIFEST)["cases"]), rb.SCREEN_SIZE)
+        self.assertEqual(len(screen), 15)
+        self.assertFalse({c["nwo"].lower() for c in screen} & {c["nwo"].lower() for c in rb.select_cases("all")})
+        self.assertTrue(all(c["lines_changed"] <= rb.SCREEN_MAX_LINES for c in screen))
+
     def test_only_must_stay_inside_the_set(self):
         holdout_case = rb.select_cases("holdout")[0]["id"]
         with self.assertRaises(SystemExit):

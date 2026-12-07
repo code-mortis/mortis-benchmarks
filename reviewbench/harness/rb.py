@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score released Mortis Engine on the ReviewBench test set (25 PRs).
+"""Score released Mortis Engine on the ReviewBench test set (25 PRs) and the cheap screen set.
 
 Subcommands: prepare, fetch, preview, run, adapt, misses, compare, score. See ../README.md.
 The engine only sees fetched Git objects (and, in the pr-text arm, the PR title and description).
@@ -25,9 +25,16 @@ ROOT = HARNESS.parents[1]
 LOCAL = ROOT / ".local" / "reviewbench"
 UPSTREAM = LOCAL / "upstream"
 MANIFEST = HARNESS / "manifest.json"
+SCREEN_MANIFEST = HARNESS / "screen_manifest.json"
 PROTOCOL = json.loads((HARNESS / "protocol.json").read_text())
 AGENT = "mortis"
-SETS = ("all", "dev", "holdout")
+SETS = ("all", "dev", "holdout", "screen")
+SCREEN_SIZE = 30
+SCREEN_MAX_LINES = 300  # added plus removed lines
+SCREEN_SKIP = {  # "<nwo>#<pr_number>": reason; found by the offline preview, before any live run
+    "github/gh-aw#26515": "ReviewBench metadata says 9 files; the base..head diff has 130 files, "
+                          "125 of them generated .lock.yml workflows (83% of the set's source bytes)",
+}
 ARM_KEYS = {"overrides", "flags", "pr_text", "prompt_variant", "extends"}
 BACKGROUND_LIMIT = 20000  # RepoSettings.background max_length
 LINE_SLACK = 5  # misses: golden and candidate ranges within this many lines count as nearby
@@ -47,21 +54,33 @@ def cases_digest(cases):
     return hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
 
 
-def load_manifest():
-    manifest = json.loads(MANIFEST.read_text())
+def load_manifest(path=MANIFEST):
+    manifest = json.loads(path.read_text())
     if cases_digest(manifest["cases"]) != manifest["cases_sha256"]:
-        raise SystemExit("manifest.json cases do not match cases_sha256")
+        raise SystemExit(f"{path.name} cases do not match cases_sha256")
     return manifest
+
+
+def all_cases():
+    """Test set cases plus screen cases, for lookups by case id."""
+    screen = load_manifest(SCREEN_MANIFEST)["cases"] if SCREEN_MANIFEST.exists() else []
+    return load_manifest()["cases"] + screen
 
 
 def select_cases(subset="all", only=None):
     """Cases of a frozen subset, optionally narrowed to explicit ids."""
-    cases = load_manifest()["cases"]
-    ids = {c["id"] for c in cases}
-    dev = set(PROTOCOL["subsets"]["dev"])
-    if dev - ids:
-        raise SystemExit(f"protocol dev subset names unknown cases: {sorted(dev - ids)}")
-    chosen = {"all": ids, "dev": dev, "holdout": ids - dev}[subset]
+    if subset == "screen":  # the frozen protocol subset of the screen pool manifest
+        cases = load_manifest(SCREEN_MANIFEST)["cases"]
+        chosen = set(PROTOCOL["subsets"]["screen"])
+        if chosen - {c["id"] for c in cases}:
+            raise SystemExit(f"protocol screen subset names unknown cases: {sorted(chosen - {c['id'] for c in cases})}")
+    else:
+        cases = load_manifest()["cases"]
+        ids = {c["id"] for c in cases}
+        dev = set(PROTOCOL["subsets"]["dev"])
+        if dev - ids:
+            raise SystemExit(f"protocol dev subset names unknown cases: {sorted(dev - ids)}")
+        chosen = {"all": ids, "dev": dev, "holdout": ids - dev}[subset]
     if only:
         if set(only) - chosen:
             raise SystemExit(f"--only names cases outside the {subset} set: {sorted(set(only) - chosen)}")
@@ -148,10 +167,13 @@ def arm_config(name, _seen=()):
 
 
 def pr_texts():
-    """PR title and description by case id, from the pinned ReviewBench test set (no golden data)."""
-    entries = json.loads((reviewbench_checkout() / "corpus/test/test.json").read_text())
+    """PR title and description by case id, from the pinned ReviewBench full set (no golden data).
+
+    The test set entries in corpus/test/test.json are identical to their corpus/manifest.json entries.
+    """
+    entries = json.loads((reviewbench_checkout() / "corpus/manifest.json").read_text())
     by_pr = {(e["repo"], e["pr_number"]): e for e in entries}
-    return {c["id"]: by_pr[(c["repo"], c["pr_number"])] for c in load_manifest()["cases"]}
+    return {c["id"]: by_pr[(c["repo"], c["pr_number"])] for c in all_cases()}
 
 
 def pr_background(entry):
@@ -184,11 +206,31 @@ def review_command(rb_env, package=None):
 
 # --- prepare -----------------------------------------------------------------
 
+def lines_changed(entry):
+    return (entry.get("lines_added") or 0) + (entry.get("lines_removed") or 0)
+
+
+def screen_select(corpus, test, size=SCREEN_SIZE, max_lines=SCREEN_MAX_LINES):
+    """Small full-set PRs outside the test set and its repositories, in a fixed hash order.
+
+    Uses only PR metadata, never golden findings, so the choice does not favor cases Mortis already finds.
+    """
+    test_prs = {(e["repo"], e["pr_number"]) for e in test}
+    test_repos = {e["nwo"].lower() for e in test}
+    pool = [e for e in corpus if (e["repo"], e["pr_number"]) not in test_prs
+            and e["nwo"].lower() not in test_repos and lines_changed(e) <= max_lines
+            and f"{e['nwo']}#{e['pr_number']}" not in SCREEN_SKIP]
+    pool.sort(key=lambda e: hashlib.sha256(f"{e['nwo']}#{e['pr_number']}".encode()).hexdigest())
+    return pool[:size]
+
+
 def prepare(args):
-    """Freeze the test set cases from the pinned ReviewBench checkout."""
+    """Freeze the test set cases (or, with --screen, the screen cases) from the pinned ReviewBench checkout."""
     rb = reviewbench_checkout(args.reviewbench)
+    test = json.loads((rb / "corpus/test/test.json").read_text())
+    entries = screen_select(json.loads((rb / "corpus/manifest.json").read_text()), test) if args.screen else test
     cases = []
-    for entry in json.loads((rb / "corpus/test/test.json").read_text()):
+    for entry in entries:
         nwo = entry["nwo"]
         key = f"{nwo.replace('/', '_')}_{entry['pr_number']}-{entry['head'][:8]}"
         if not (rb / "golden" / f"{key}.json").exists():
@@ -196,10 +238,14 @@ def prepare(args):
         cases.append({"id": key, "repo": entry["repo"], "nwo": nwo, "mirror": nwo.replace("/", "_"),
                       "pr_number": entry["pr_number"], "base": entry["base"], "head": entry["head"],
                       "language": entry.get("language"), "files_changed": entry.get("files_changed"),
-                      "lines_changed": (entry.get("lines_added") or 0) + (entry.get("lines_removed") or 0)})
+                      "lines_changed": lines_changed(entry)})
     cases.sort(key=lambda c: c["id"])
-    write_json(args.output or MANIFEST, {"reviewbench_commit": REVIEWBENCH_COMMIT,
-                                         "cases_sha256": cases_digest(cases), "cases": cases})
+    data = {"reviewbench_commit": REVIEWBENCH_COMMIT, "cases_sha256": cases_digest(cases), "cases": cases}
+    if args.screen:
+        data["selection"] = {"source": "corpus/manifest.json", "size": SCREEN_SIZE, "max_lines_changed": SCREEN_MAX_LINES,
+                             "excludes": "test set PRs and every PR from a test set repository",
+                             "order": "sha256 of '<nwo>#<pr_number>'", "skipped": SCREEN_SKIP}
+    write_json(args.output or (SCREEN_MANIFEST if args.screen else MANIFEST), data)
 
 
 # --- fetch -------------------------------------------------------------------
@@ -208,9 +254,9 @@ def has_commit(repo, sha):
     return git(repo, "rev-parse", "-q", "--verify", f"{sha}^{{commit}}", check=False) == sha
 
 
-def fetch(_args):
+def fetch(args):
     """Fetch base and head from the review-bench mirror (the judge's copy); upstream only as fallback."""
-    for case in load_manifest()["cases"]:
+    for case in select_cases(args.set, args.only):
         repo = repo_dir(case)
         if not (repo / ".git").exists():
             repo.mkdir(parents=True, exist_ok=True)
@@ -282,8 +328,9 @@ def run(args):
         raise SystemExit("Live provider runs need --authorized-live (explicit user authorization).")
     arm = arm_config(args.arm)
     package = args.package or PROTOCOL["engine_package"]
-    if args.package and not Path(args.package).is_file():
-        raise SystemExit(f"{args.package} is not a built wheel")
+    wheel = bool(args.package) and Path(args.package).is_file()
+    if args.package and not (wheel or args.package.startswith("mortis-engine==")):
+        raise SystemExit(f"{args.package} is not a built wheel or a mortis-engine==<version> release")
     cases = select_cases(args.set, args.only)
     out = LOCAL / "runs" / args.label
     out.mkdir(parents=True, exist_ok=True)
@@ -309,7 +356,7 @@ def run(args):
             code = subprocess.run(cmd, env={**env, **rb_env}, stdout=stdout, stderr=stderr).returncode
         meta = {"exit": code, "wall_seconds": round(time.time() - started, 1), "connection": args.connection,
                 "engine_package": package, "arm": args.arm, "set": args.set,
-                "engine_package_sha256": sha256(package) if args.package else None,
+                "engine_package_sha256": sha256(package) if wheel else None,
                 "prompt_variant": arm.get("prompt_variant"),
                 "overrides_sha256": hashlib.sha256(rb_env["RB_REVIEW_OVERRIDES"].encode()).hexdigest()
                 if "RB_REVIEW_OVERRIDES" in rb_env else None}
@@ -425,7 +472,7 @@ def golden_findings(case_id):
 def miss_rows(label):
     rows = []
     details = judged(label)
-    for case in load_manifest()["cases"]:
+    for case in all_cases():
         if case["id"] not in details:
             continue
         covered = {i for c in details[case["id"]]["candidate_findings"] for i in c.get("covered_golden_indices") or []}
@@ -562,7 +609,8 @@ def score(args):
         "suite": "reviewbench", "date": time.strftime("%Y-%m-%d"),
         "evidence": "live engine run (released package), live LLM judge, offline ReviewBench judging CLI",
         "inputs": {"reviewbench_repo": REVIEWBENCH_REPO, "reviewbench_commit": REVIEWBENCH_COMMIT,
-                   "set": args.set, "manifest_sha256": sha256(MANIFEST), "cases": len(rows)},
+                   "set": args.set, "cases": len(rows),
+                   "manifest_sha256": sha256(SCREEN_MANIFEST if args.set == "screen" else MANIFEST)},
         "harness": {"revision": git(ROOT, "rev-parse", "HEAD"),
                     "working_tree_changes": bool(git(ROOT, "status", "--porcelain", "--", "reviewbench"))},
         "engine": {"package": package, "flags": PROTOCOL["engine_flags"],
@@ -592,7 +640,9 @@ def main():
     p = sub.add_parser("prepare")
     p.add_argument("--reviewbench", required=True)
     p.add_argument("--output")
-    sub.add_parser("fetch")
+    p.add_argument("--screen", action="store_true", help="freeze the screen set instead of the test set")
+    p = sub.add_parser("fetch")
+    subset(p)
     p = sub.add_parser("preview")
     p.add_argument("--arm", default="baseline")
     subset(p)
@@ -602,7 +652,7 @@ def main():
     p.add_argument("--arm", default="baseline")
     p.add_argument("--jobs", type=int, default=PROTOCOL["jobs"])
     p.add_argument("--authorized-live", action="store_true")
-    p.add_argument("--package", help="a wheel built from an unreleased engine commit, as a path relative to the "
+    p.add_argument("--package", help="a mortis-engine==<version> release, or a wheel built from an unreleased engine commit, as a path relative to the "
                                      "benchmarks root; the run meta records it and its sha256")
     subset(p)
     p = sub.add_parser("adapt")

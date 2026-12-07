@@ -43,6 +43,23 @@ python3 -B reviewbench/harness/rb.py misses --label <label>
 python3 -B reviewbench/harness/rb.py compare <baseline-label> <baseline-repeat-label> <label>
 ```
 
+## Screen set
+
+The `screen` set is a cheap pre-check outside the 25-PR test set. Run an engine change on `screen` first. Run it on `dev`, `holdout` and Martian CRB only when it passes on `screen`.
+
+- **Pool:** [`harness/screen_manifest.json`](harness/screen_manifest.json) holds 30 PRs from the 219-PR full set. Each PR has 300 changed lines or fewer and comes from a repository that has no test set PR. They are in a fixed sha256 order (`rb.py prepare --reviewbench <checkout> --screen`). `SCREEN_SKIP` in `rb.py` records one PR with wrong ReviewBench size metadata.
+- **Subset:** `subsets.screen` in `protocol.json` holds the 15 pool PRs with the fewest preview source bytes for each golden TP. The rule uses the golden TP count only, never golden content or Mortis results. The set has 144 golden TPs and 15 batches.
+- **Cost:** about 1.1M tokens for each baseline run, estimated from dev tokens per source byte. This is not measured yet. A `dev` baseline run costs about 3M.
+- **Limits:** small PRs do not test scope selection or limits on large PRs. Tuning on full-set PRs makes a later leaderboard entry partly fitted. The test set and Martian CRB stay clean.
+- **Calibration:** before you trust `screen`, run the recorded `dev` arms on it and check that the ranking agrees.
+
+```sh
+python3 -B reviewbench/harness/rb.py fetch --set screen
+python3 -B reviewbench/harness/rb.py preview --set screen
+python3 -B reviewbench/harness/rb.py run --connection <connection> --label <label> --arm <arm> --set screen --authorized-live
+python3 -B reviewbench/harness/rb.py adapt --label <label> --set screen
+```
+
 ## Commands
 
 Run from the repository root. Python 3.13+, Git, `uv` and Node.js 20+ are required.
