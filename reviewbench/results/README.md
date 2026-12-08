@@ -141,3 +141,21 @@ One file per judged run: `reviewbench-2026-12-08-dev-0.1.16-<arm>-<run>.json`. R
 - `scope-broad` (`scope` + `broad`, added after the first results) finds 38 and 30 golden TPs. Run b has the same recall as `scope` with precision below 70%, and run a is the best single run (79.5% precision, 26/74 core). The two runs differ by 8 golden TPs, so the gain over `scope` is not proven. It costs about 1.5 times the `scope` tokens and 2.3 times the baseline tokens.
 - **Noise:** per-PR counts of the same arm change by up to 4 golden TPs between runs. Two runs per arm are not sufficient to rank arms with gains below about 5 golden TPs.
 - **Limits:** one judge pass per run. `baseline` run a lost 10 files of `fastimage` to timeouts in one large batch; `lenses` run a and `split` run a lost 3 files each. Reports with status `partial` (exit code 2) are counted as they are. Some runs have 1 request with unknown consumption, so their token totals are lower bounds. A third `baseline` run (`dev-0.1.16-baseline-c`) was stopped after 2 PRs and is not recorded. `scope-broad` run a lost 1 file.
+
+## Dev set, Engine branch with the low-severity scope (2026-12-08)
+
+One file per judged run: `reviewbench-2026-12-08-dev-dd26d2d-default-<run>.json`.
+
+- **Evidence:** live engine runs with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Question:** does the Engine change that adopts the `scope` result keep the gain without in-memory patches?
+- **Engine:** wheel built from `mortis-engine` commit `dd26d2d` on branch `feat/review-low-severity-scope` (`run --package .local/reviewbench/wheels/dd26d2d/mortis_engine-0.1.16-py3-none-any.whl`; the files record its sha256). The branch is `0.1.16` plus unreleased code-graph fixes, which the protocol flags do not use, plus the change: discovery and assessment admit low-severity style, formatting, naming, readability, maintainability, test, documentation and accessibility issues; speculation stays excluded. **This text is wider than prompt variant S**: it no longer excludes pure personal preferences, and it drops the "a careful reviewer would ask the author to fix" qualifier. Arm `baseline` (no in-memory patches); connection `opencode-go`, model `muse-spark-1.3-contributor`; the protocol flags.
+- **Inputs and judge:** the same dev set and the same muse judge as the 0.1.16 dev section above, so the runs are comparable with it.
+- **Harness:** revision `c3e50b9`.
+
+| Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Known tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| a | 72 | 78.4% | 25.4% | 32 | 20/74 | 6.83M |
+| b | 76 | 68.6% | 23.8% | 30 | 19/74 | 5.95M |
+
+- **Result:** the recall gain holds: 32 and 30 golden TPs against 20 and 20 for the 0.1.16 baseline, and against 30 and 30 for `scope`. Run b fails the 70% precision rule. Several findings that the judge did not accept are pure preferences, for example trailing whitespace and number formatting in documentation. Tokens are about 2.2 times the baseline, more than `scope` (3.7–5.4M).
+- **Limits:** one judge pass per run. Run b lost 3 files and has 1 request with unknown consumption. Holdout runs for `0.1.16` and for this wheel were started and then stopped by request after 4 and 2 of 13 PRs; they are not recorded.
