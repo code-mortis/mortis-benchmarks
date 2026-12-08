@@ -91,3 +91,50 @@ One file per judged run: `reviewbench-2026-12-07-screen-0.1.16-<arm>.json`.
 - **Calibration:** `second-pass` passed on dev and holdout, but shows no gain on `screen`. The screen set does not reproduce the dev and holdout ranking, so it is not yet a valid pre-check. Possible causes: the different judge, small PRs (about 5 units each), and per-PR swings of up to 4 golden TPs between runs of the same arm (`blamechris_chroxy_2266`).
 - **`gs-scope`:** run only on `fernando-msa_bacula-log-archiver_1`, 80k tokens, not judged because it published 0 findings. Discovery nominated 3 defects in `bacula-log-archiver.gs` that match golden TPs (HTML injection, file name collisions, unbounded `getThreads()`). Assessment rejected all 3 on attribution: the lines are unchanged context, so the defects are pre-existing. 8 of the 13 golden TPs of this PR have scope `pre-existing`. There is no results file for this arm.
 - **Limits:** one judge pass per run. The first judge attempts failed because the judge key was missing from the environment; the engine reports were not changed, and only the judge ran again.
+
+## Dev set recall arms on `mortis-engine==0.1.16` (2026-12-07 to 2026-12-08)
+
+One file per judged run: `reviewbench-2026-12-08-dev-0.1.16-<arm>-<run>.json`. Runs a and b are two independent runs of the same arm.
+
+- **Evidence:** live engine runs with the released package, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Question:** which arm raises recall with no second discovery pass, and keeps micro grounded precision at or above 70%? All arms are in `harness/protocol.json`.
+  - `refute` (prompt variant R): assessment prompt that tries to refute each candidate.
+  - `lenses` (L): extra discovery batches with category lenses.
+  - `graph`: the engine `--graph` flag (one-hop relative-import context).
+  - `scope` (S): removes the discovery and policy limits on style, low-severity and optional findings; pure personal preferences stay excluded.
+  - `broad`: `review_sensitivity: broad`.
+  - `light` (F): discovery returns only location, claim, defect class and confidence; assessment writes cause, trigger, consequence and evidence.
+  - `light-refute` (F+R): `light` with the `refute` assessment.
+  - `split` (D): units and batches capped at 24 KiB, with the full head file (up to 64 KiB) as context for split units.
+- **Inputs:** the frozen dev set, 12 PRs, 126 golden true positives, 74 of them in the core categories (correctness, reliability, security, performance).
+- **Engine:** `mortis-engine==0.1.16` from PyPI; connection `opencode-go`, model `muse-spark-1.3-contributor`; the protocol flags (`--effort high`, `--max-files 0`, `--concurrency 4`). Arm settings are applied in memory by `harness/mortis_with.py`; the engine files stay unchanged.
+- **Judge:** `opencode-go/muse-spark-1.3-contributor`, one judge pass per run. **This is not the protocol judge (Claude Sonnet 5)**, so these results are comparable only with each other, not with the 0.1.14 tables above.
+- **Harness:** the `refute`, `lenses` and `graph` runs used revision `e627a6b`. The `scope`, `broad`, `light`, `light-refute` and `split` runs used `e627a6b` with the variants as uncommitted changes, committed unchanged in `525d3c5`. The files were scored at `e554e8f`.
+
+| Arm | Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Known tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `baseline` | a | 27 | 78.3% | 15.9% | 20 | 18/74 | 3.03M |
+| `baseline` | b | 23 | 89.5% | 15.9% | 20 | 16/74 | 2.79M |
+| `refute` | a | 30 | 81.8% | 15.1% | 19 | 15/74 | 2.62M |
+| `refute` | b | 36 | 80.0% | 17.5% | 22 | 18/74 | 3.35M |
+| `lenses` | a | 30 | 87.5% | 18.3% | 23 | 21/74 | 4.64M |
+| `lenses` | b | 36 | 78.6% | 18.3% | 23 | 20/74 | 5.73M |
+| `graph` | a | 31 | 74.1% | 19.0% | 24 | 19/74 | 2.90M |
+| `graph` | b | 30 | 83.3% | 18.3% | 23 | 20/74 | 2.74M |
+| **`scope`** | a | 61 | 75.8% | 23.8% | 30 | 19/74 | 3.69M |
+| **`scope`** | b | 65 | 80.6% | 23.8% | 30 | 22/74 | 5.36M |
+| `broad` | a | 36 | 78.6% | 20.6% | 26 | 23/74 | 3.39M |
+| `broad` | b | 33 | 79.2% | 18.3% | 23 | 20/74 | 3.20M |
+| `light` | a | 36 | 76.9% | 15.9% | 20 | 16/74 | 5.52M |
+| `light` | b | 41 | 75.0% | 17.5% | 22 | 17/74 | 4.93M |
+| `light-refute` | a | 41 | 81.2% | 20.6% | 26 | 23/74 | 4.34M |
+| `light-refute` | b | 47 | 74.1% | 15.9% | 20 | 16/74 | 4.27M |
+| `split` | a | 33 | 78.3% | 15.1% | 19 | 17/74 | 5.03M |
+| `split` | b | 39 | 76.7% | 22.2% | 28 | 22/74 | 6.22M |
+
+- **Result:** only `scope` is outside the run-to-run variation. It finds 30 golden TPs in both runs against 20 for the baseline, and precision stays at 76–81%. Most of the added TPs are low-severity, testing and maintainability issues; core recall changes little.
+- `broad` adds 3–6 golden TPs, mostly core, at about the baseline cost. This is near the noise level.
+- `graph` adds 3–4 golden TPs, but the graph enriched only 4 of 12 PRs, and on those 4 PRs it matches the baseline. The gain is on PRs where the requests are the same as the baseline requests, so it is noise.
+- `refute`, `lenses`, `light`, `light-refute` and `split` show no gain outside the noise, and all except `refute` cost 1.5–2 times the baseline tokens. The two runs of `split` and of `light-refute` differ by 9 and 6 golden TPs.
+- **Noise:** per-PR counts of the same arm change by up to 4 golden TPs between runs. Two runs per arm are not sufficient to rank arms with gains below about 5 golden TPs.
+- **Limits:** one judge pass per run. `baseline` run a lost 10 files of `fastimage` to timeouts in one large batch; `lenses` run a and `split` run a lost 3 files each. Reports with status `partial` (exit code 2) are counted as they are. Some runs have 1 request with unknown consumption, so their token totals are lower bounds. A third `baseline` run (`dev-0.1.16-baseline-c`) was stopped after 2 PRs and is not recorded. The `scope-broad` arm (`scope` + `broad`) is running and is not in this table.
