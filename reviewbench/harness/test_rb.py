@@ -115,6 +115,27 @@ class ArmTest(unittest.TestCase):
         self.assertEqual(rb.arm_env(rb.arm_config("lenses"), CASE), {"RB_PROMPT_VARIANT": "L"})
         self.assertEqual(rb.arm_config("graph")["flags"], ["--graph"])
 
+    def test_recall_research_arms(self):
+        self.assertEqual(rb.arm_env(rb.arm_config("light-refute"), CASE), {"RB_PROMPT_VARIANT": "F+R"})
+        self.assertEqual(rb.arm_env(rb.arm_config("split"), CASE), {"RB_PROMPT_VARIANT": "D"})
+        self.assertEqual(rb.arm_env(rb.arm_config("scope"), CASE), {"RB_PROMPT_VARIANT": "S"})
+
+    def test_light_candidates_get_placeholder_fields_and_local_evidence(self):
+        import types
+
+        import prompt_variants as v
+        unit = types.SimpleNamespace(key="u1", path="a.py", source_sha="s", start_line=5)
+        sources = [{"source_id": "id-a", "path": "a.py", "revision": "s", "start_line": 5}]
+        light = {"unit_key": "u1", "path": "a.py", "start_line": 7, "end_line": 8, "content": "Claim",
+                 "defect_class": "logic", "confidence": "low"}
+        data = v.light_to_full({"task_key": "t", "completed_units": ["u1"], "findings": [light]},
+                               types.SimpleNamespace(units=[unit]), sources)
+        finding = data["findings"][0]
+        self.assertEqual(finding["trigger"], v.PLACEHOLDER)
+        self.assertEqual(finding["category"], "logic")
+        self.assertEqual(finding["evidence"], [{"source_id": "id-a", "start_line": 7, "end_line": 8}])
+        self.assertNotIn("confidence", finding)
+
     def test_lens_outcomes_merge_into_completed_base_units_only(self):
         import prompt_variants as v
         a, b = {"path": "x.py", "start_line": 1}, {"path": "x.py", "start_line": 9}

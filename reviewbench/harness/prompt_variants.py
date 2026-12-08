@@ -11,6 +11,17 @@ H (hunks): discovery examines each changed hunk and changed function in turn and
 
 R (refute): assessment keeps a plausible candidate unless the supplied source refutes its trigger or consequence.
            Doubt about likelihood, severity or intent is no longer a reason to reject. Discovery is unchanged.
+S (scope): discovery and assessment drop the exclusion of style and optional improvements and accept low-severity
+           issues that a careful reviewer would ask the author to fix, such as readability, naming, maintainability,
+           tests, documentation and accessibility. Pure personal preference and speculation stay excluded. The
+           evidence bar is unchanged: a non-runtime issue needs current-source evidence instead of a runtime trigger.
+F (light): discovery returns light candidates (unit, lines, a one-sentence claim, a defect class and a confidence)
+           and no trigger, consequence, evidence or fix. The harness fills the Engine's required discovery fields with
+           a fixed placeholder and the finding lines as the only evidence. Assessment, which already writes its own
+           cause, trigger, consequence and evidence, proves or rejects each candidate. Combine with R as "F+R".
+D (split): units are at most 24 KiB instead of 48 KiB, and a batch is at most one such unit, so a dense file gets
+           several focused requests. Each request of a split file also carries the full current file (up to 64 KiB)
+           as supporting source.
 L (lenses): each discovery batch gets one parallel specialist request with three narrow lenses (broken or
            inconsistent contracts, state and lifecycle, failure paths), one evidence round and at most 4 findings.
            Its new candidates join the batch's units before assessment. Runs at the same time as discovery.
@@ -60,6 +71,36 @@ CONFIRM_R = CONFIRM + (
     "refutes its trigger or consequence, for example with a guard, a type, a documented contract or a recovery path "
     "that prevents it. Doubt about likelihood, severity or the author's intent is not a reason to reject. ")
 
+STYLE_S = ("Also report low-severity issues that a careful reviewer would ask the author to fix, including "
+           "readability, naming, maintainability, test, documentation and accessibility problems in the changed code. "
+           "Do not report pure personal preferences. ")
+POLICY_EXCLUDED_S = ("For an issue that is not a runtime defect, current-source evidence of the problem replaces the "
+                     "trigger and consequence. Low-severity, style and maintainability issues that a careful reviewer "
+                     "would ask the author to fix are in scope. Speculation and pure personal preferences are excluded. ")
+CONFIRM_S = CONFIRM + (
+    "An issue that is not a runtime defect, including a low-severity style, naming, readability, maintainability, "
+    "test, documentation or accessibility problem, is confirmed when the supplied current source verifies it and a "
+    "careful reviewer would ask the author to fix it. ")
+
+NOMINATE_FULL = ("A separate assessment stage verifies every finding against the source, so report each defect that a "
+                 "careful reviewer would raise when the supplied source makes it likely, even if some caller context "
+                 "is unconfirmed. Give the trigger and consequence you expect and select evidence from supplied "
+                 "source_id/start_line/end_line ranges. ")
+NOMINATE_F = ("Your job is coverage, not proof. List every candidate defect in the assigned units as a short candidate: "
+              "unit_key, path, the start_line and end_line of the defective code, a one-sentence claim in content, a "
+              "defect_class and your confidence. Include candidates you are unsure of, with low confidence. Report "
+              "distinct defects on shared lines as separate candidates. A separate assessment stage proves or rejects "
+              "each candidate against the source and writes its trigger, consequence and evidence, so do not write "
+              "them. ")
+LIGHT_CLASSES = ["logic", "missing-or-null-value", "boundary", "error-handling", "state-or-lifecycle", "concurrency",
+                 "contract-or-api", "data-validation", "resource-leak", "security", "performance", "other"]
+PLACEHOLDER = "Not stated by discovery. Assessment must establish this from the source."
+
+SPLIT_UNIT_BYTES = 24 * 1024
+FILE_CONTEXT_BYTES = 64 * 1024
+FILE_CONTEXT = (" file_context holds the full current file of a split unit as supporting source. Report findings only "
+                "inside the assigned unit's line range; cite file_context only as supporting evidence.")
+
 LENS_KEY = ":lens"
 LENS = (" This is a parallel specialist discovery request, not the general review. Check the assigned units only "
         "for these three kinds of defects: (1) contracts that the change breaks or that changed files disagree on: "
@@ -69,7 +110,7 @@ LENS = (" This is a parallel specialist discovery request, not the general revie
         "are swallowed or reported as success, and partial failure. Report at most 4 findings, the most important "
         "first. An empty result is valid. Keep the original scope and evidence requirements.")
 
-VARIANTS = ("W", "H", "R", "L")
+VARIANTS = ("W", "H", "R", "L", "S", "F", "D")
 
 
 def lens_batches(engine, prepared):
@@ -96,6 +137,87 @@ def lens_batches(engine, prepared):
         copies.append(replace(batch, key=key, units=units, request=request, options={**batch.options, "effort": "low"},
                               affected_sites={k + LENS_KEY: v for k, v in batch.affected_sites.items()}))
     return copies
+
+
+def light_schema(task_key, units, **_):
+    keys = [unit.key for unit in units]
+    finding = {"type": "object", "additionalProperties": False,
+               "required": ["unit_key", "path", "start_line", "end_line", "content", "defect_class", "confidence"],
+               "properties": {"unit_key": {"type": "string", "enum": keys},
+                              "path": {"type": "string", "minLength": 1, "maxLength": 2000},
+                              "start_line": {"type": "integer", "minimum": 1},
+                              "end_line": {"type": "integer", "minimum": 1},
+                              "content": {"type": "string", "minLength": 1, "maxLength": 1000},
+                              "defect_class": {"type": "string", "enum": LIGHT_CLASSES},
+                              "confidence": {"type": "string", "enum": ["high", "medium", "low"]}}}
+    return {"type": "object", "additionalProperties": False, "required": ["task_key", "completed_units", "findings"],
+            "properties": {"task_key": {"type": "string", "enum": [task_key]},
+                           "completed_units": {"type": "array", "maxItems": 500, "items": {"type": "string", "enum": keys}},
+                           "findings": {"type": "array", "maxItems": 500, "items": finding}}}
+
+
+def light_to_full(data, batch, sources):
+    """Give each light candidate the Engine's required discovery fields; the Engine still validates the result."""
+    if not isinstance(data, dict) or not isinstance(data.get("findings"), list):
+        return data
+    units = {unit.key: unit for unit in batch.units}
+    findings = []
+    for item in data["findings"]:
+        if not isinstance(item, dict) or "trigger" in item:
+            findings.append(item)
+            continue
+        unit = units.get(item.get("unit_key"))
+        assigned = unit and next((s for s in sources if s["path"] == unit.path and s["revision"] == unit.source_sha
+                                  and s["start_line"] == unit.start_line), None)
+        findings.append({"unit_key": item.get("unit_key"), "path": item.get("path"), "start_line": item.get("start_line"),
+                         "end_line": item.get("end_line"), "content": item.get("content"),
+                         "category": item.get("defect_class") or "other", "trigger": PLACEHOLDER,
+                         "consequence": PLACEHOLDER,
+                         "evidence": [{"source_id": assigned["source_id"], "start_line": item.get("start_line"),
+                                       "end_line": item.get("end_line")}] if assigned else []})
+    return {**data, "findings": findings}
+
+
+def add_file_context(engine, prepared, credentials, repo, env, stopped=lambda: False):
+    """Add the full current file of each split unit as a supporting source of its request."""
+    import json
+
+    from mortis_engine.review import context, planning, source
+    from mortis_engine.review import source_lines
+    from mortis_engine.schemas import Message
+
+    added = 0
+    for batch in prepared:
+        if batch.error or batch.request is None or repo is None:
+            continue
+        files = {}
+        for unit in batch.units:
+            if unit.caller_only or unit.source_only or unit.affected_triggers or unit.path in files:
+                continue
+            entry = planning._entry(repo, env, unit.source_sha, unit.path, stopped)
+            if not entry or entry["size"] > FILE_CONTEXT_BYTES:
+                continue
+            text = source.read_pinned_blob(repo, env, entry["blob_sha"], entry["size"], stopped)
+            lines = source_lines.split(text)
+            if unit.start_line == 1 and unit.end_line >= len(lines):
+                continue  # the unit already holds the whole file
+            redacted = context.sanitize(text, credentials, stopped)
+            if len(source_lines.split(redacted)) != len(lines):
+                continue
+            files[unit.path] = engine._source(unit.source_sha, unit.path, 1, len(lines), redacted)
+        if not files:
+            continue
+        payload = json.loads(batch.request.messages[0].content)
+        payload["file_context"] = [{"path": f["path"], "source_id": f["source_id"], "start_line": 1,
+                                    "end_line": f["end_line"], "text": f["text"]} for f in files.values()]
+        payload["citation_sources"] = payload.get("citation_sources", []) + [
+            {k: v for k, v in f.items() if k != "text"} for f in files.values()]
+        batch.sources = batch.sources + list(files.values())
+        batch.request = batch.request.model_copy(update={
+            "messages": [Message(role="user", content=json.dumps(payload, ensure_ascii=False))],
+            "instructions": batch.request.instructions + FILE_CONTEXT})
+        added += len(files)
+    return added
 
 
 def merge_lens_outcomes(outcomes):
@@ -125,8 +247,35 @@ def _swap(text, old, new):
 def apply(variant):
     from mortis_engine.review import assessment, engine, planning, policy
 
+    if "+" in variant:
+        for part in variant.split("+"):
+            apply(part)
+        return
     if variant not in VARIANTS:
         raise SystemExit(f"Unknown prompt variant {variant!r}")
+    if variant == "F":  # light discovery candidates; assessment proves them
+        engine.INSTRUCTIONS = _swap(engine.INSTRUCTIONS, NOMINATE_FULL, NOMINATE_F)
+        validate = engine.validate_result
+        engine.output_schema = light_schema
+        engine.validate_result = lambda data, batch, sources, *a, **k: validate(
+            light_to_full(data, batch, sources), batch, sources, *a, **k)
+        return
+    if variant == "D":  # smaller units, one dense unit per batch, full file as supporting source
+        plan_review, prepare = planning.plan_review, engine.prepare_batches
+
+        def split_plan(*args, **kwargs):
+            kwargs["max_unit_bytes"] = min(kwargs.get("max_unit_bytes", 49152), SPLIT_UNIT_BYTES)
+            kwargs["max_batch_bytes"] = kwargs["max_unit_bytes"]
+            return plan_review(*args, **kwargs)
+
+        def prepare_with_files(plan, connection, options, credentials, **kwargs):
+            prepared = prepare(plan, connection, options, credentials, **kwargs)
+            add_file_context(engine, prepared, credentials, kwargs.get("repo"), kwargs.get("env"),
+                             kwargs.get("stopped", lambda: False))
+            return prepared
+
+        planning.plan_review, engine.prepare_batches = split_plan, prepare_with_files
+        return
     if variant == "R":  # assessment prompt only
         assessment.INSTRUCTIONS = _swap(assessment.INSTRUCTIONS, CONFIRM, CONFIRM_R)
         return
@@ -152,6 +301,17 @@ def apply(variant):
 
         engine.prepare_batches, engine._report = prepare_with_lenses, report_without_lenses
         engine._recovery_batches = recover_except_lenses
+        return
+    if variant == "S":  # scope only: style, optional and low-severity issues allowed in both stages
+        engine.INSTRUCTIONS = _swap(engine.INSTRUCTIONS, STYLE, STYLE_S)
+        assessment.INSTRUCTIONS = _swap(assessment.INSTRUCTIONS, CONFIRM, CONFIRM_S)
+        original_s = policy.instructions
+
+        def scope_policy(options, **kwargs):
+            value = original_s(options, **kwargs)
+            return _swap(value, POLICY_EXCLUDED, POLICY_EXCLUDED_S) if POLICY_EXCLUDED in value else value
+
+        policy.instructions = scope_policy
         return
     if variant == "H":  # discovery prompt only
         engine.INSTRUCTIONS = _swap(engine.INSTRUCTIONS, NOMINATE, NOMINATE_H)

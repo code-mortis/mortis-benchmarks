@@ -57,6 +57,8 @@
   "arms_note_2026_12_07": "Arm second-pass-candidates was added on 2026-12-07 for the unreleased engine branch feat/second-pass-selection, run from a built wheel with run --package. That branch also reviews test files by default.",
   "arms_note_2026_12_07b": "Arms hunks and gs-scope were added on 2026-12-07 for the screen set, before they ran, from the recall miss analysis: most missed golden TPs are in reviewed files that already have a candidate, and Apps Script .gs files are excluded as unsupported_source. hunks applies prompt_variants.py variant H (discovery prompt only). gs-scope adds a rules.include for **/*.gs and changes only the PRs that have .gs files.",
   "arms_note_2026_12_07c": "Arms refute, graph and lenses were added on 2026-12-07, before they ran, as alternatives to the second pass from a survey of open-source reviewers and papers. refute applies prompt_variants.py variant R (assessment keeps a plausible candidate unless supplied source refutes it). graph adds the existing --graph flag (source of imported and importing files; needs the local mortis-engine-parser image). lenses applies variant L: one parallel specialist discovery request per batch with three narrow lenses, one evidence round and at most 4 findings, merged into the batch's units before assessment. Each runs twice on dev with mortis-engine==0.1.16 against two new 0.1.16 baseline runs, all judged by muse-spark.",
+  "arms_note_2026_12_07d": "Arm scope was added on 2026-12-07, before it ran. It applies variant S: discovery and assessment drop the exclusion of style and optional improvements and accept low-severity issues that a careful reviewer would ask the author to fix; pure preference and speculation stay excluded. broad re-runs the existing arm on 0.1.16 (engine_flags already set high effort for every arm).",
+  "arms_note_2026_12_07e": "Arms light, light-refute and split were added on 2026-12-07, before they ran, from the recall research report. light applies variant F: discovery returns light candidates (unit, lines, one-sentence claim, defect class, confidence) and assessment proves them. light-refute adds variant R. split applies variant D: 24 KiB units, one dense unit per batch, and the full current file (up to 64 KiB) as supporting source. Each runs twice on dev with mortis-engine==0.1.16, compared with the two 0.1.16 baseline runs, judged by muse-spark.",
   "arms": {
     "baseline": {},
     "broad": {"overrides": {"review_sensitivity": "broad"}},
@@ -79,6 +81,10 @@
     "gs-scope": {"overrides": {"rules": {"include": ["**/*.gs"]}}},
     "refute": {"prompt_variant": "R"},
     "graph": {"flags": ["--graph"]},
-    "lenses": {"prompt_variant": "L"}
+    "lenses": {"prompt_variant": "L"},
+    "scope": {"prompt_variant": "S"},
+    "light": {"prompt_variant": "F"},
+    "light-refute": {"prompt_variant": "F+R"},
+    "split": {"prompt_variant": "D"}
   }
 }
