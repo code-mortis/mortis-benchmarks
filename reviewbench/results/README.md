@@ -109,7 +109,7 @@ One file per judged run: `reviewbench-2026-12-08-dev-0.1.16-<arm>-<run>.json`. R
 - **Inputs:** the frozen dev set, 12 PRs, 126 golden true positives, 74 of them in the core categories (correctness, reliability, security, performance).
 - **Engine:** `mortis-engine==0.1.16` from PyPI; connection `opencode-go`, model `muse-spark-1.3-contributor`; the protocol flags (`--effort high`, `--max-files 0`, `--concurrency 4`). Arm settings are applied in memory by `harness/mortis_with.py`; the engine files stay unchanged.
 - **Judge:** `opencode-go/muse-spark-1.3-contributor`, one judge pass per run. **This is not the protocol judge (Claude Sonnet 5)**, so these results are comparable only with each other, not with the 0.1.14 tables above.
-- **Harness:** the `refute`, `lenses` and `graph` runs used revision `e627a6b`. The `scope-broad` runs used `e554e8f`. The `scope`, `broad`, `light`, `light-refute` and `split` runs used `e627a6b` with the variants as uncommitted changes, committed unchanged in `525d3c5`. The files were scored at `e554e8f`.
+- **Harness:** the `refute`, `lenses` and `graph` runs used revision `e627a6b`. The `scope-broad` runs used `525d3c5` with the arm as an uncommitted change, committed unchanged in `e554e8f`. The `scope`, `broad`, `light`, `light-refute` and `split` runs used `e627a6b` with the variants as uncommitted changes, committed unchanged in `525d3c5`. The files were scored at `e554e8f`.
 
 | Arm | Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Known tokens |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
