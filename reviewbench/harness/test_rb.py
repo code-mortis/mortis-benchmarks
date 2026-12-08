@@ -119,6 +119,8 @@ class ArmTest(unittest.TestCase):
         self.assertEqual(rb.arm_env(rb.arm_config("light-refute"), CASE), {"RB_PROMPT_VARIANT": "F+R"})
         self.assertEqual(rb.arm_env(rb.arm_config("split"), CASE), {"RB_PROMPT_VARIANT": "D"})
         self.assertEqual(rb.arm_env(rb.arm_config("scope"), CASE), {"RB_PROMPT_VARIANT": "S"})
+        self.assertEqual(rb.arm_env(rb.arm_config("scope-broad"), CASE),
+                         {"RB_REVIEW_OVERRIDES": '{"review_sensitivity": "broad"}', "RB_PROMPT_VARIANT": "S"})
 
     def test_light_candidates_get_placeholder_fields_and_local_evidence(self):
         import types

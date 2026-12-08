@@ -85,6 +85,7 @@
     "scope": {"prompt_variant": "S"},
     "light": {"prompt_variant": "F"},
     "light-refute": {"prompt_variant": "F+R"},
-    "split": {"prompt_variant": "D"}
+    "split": {"prompt_variant": "D"},
+    "scope-broad": {"extends": ["scope", "broad"]}
   }
 }
