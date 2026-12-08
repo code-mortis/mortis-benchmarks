@@ -109,7 +109,7 @@ One file per judged run: `reviewbench-2026-12-08-dev-0.1.16-<arm>-<run>.json`. R
 - **Inputs:** the frozen dev set, 12 PRs, 126 golden true positives, 74 of them in the core categories (correctness, reliability, security, performance).
 - **Engine:** `mortis-engine==0.1.16` from PyPI; connection `opencode-go`, model `muse-spark-1.3-contributor`; the protocol flags (`--effort high`, `--max-files 0`, `--concurrency 4`). Arm settings are applied in memory by `harness/mortis_with.py`; the engine files stay unchanged.
 - **Judge:** `opencode-go/muse-spark-1.3-contributor`, one judge pass per run. **This is not the protocol judge (Claude Sonnet 5)**, so these results are comparable only with each other, not with the 0.1.14 tables above.
-- **Harness:** the `refute`, `lenses` and `graph` runs used revision `e627a6b`. The `scope`, `broad`, `light`, `light-refute` and `split` runs used `e627a6b` with the variants as uncommitted changes, committed unchanged in `525d3c5`. The files were scored at `e554e8f`.
+- **Harness:** the `refute`, `lenses` and `graph` runs used revision `e627a6b`. The `scope-broad` runs used `e554e8f`. The `scope`, `broad`, `light`, `light-refute` and `split` runs used `e627a6b` with the variants as uncommitted changes, committed unchanged in `525d3c5`. The files were scored at `e554e8f`.
 
 | Arm | Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Known tokens |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -131,10 +131,13 @@ One file per judged run: `reviewbench-2026-12-08-dev-0.1.16-<arm>-<run>.json`. R
 | `light-refute` | b | 47 | 74.1% | 15.9% | 20 | 16/74 | 4.27M |
 | `split` | a | 33 | 78.3% | 15.1% | 19 | 17/74 | 5.03M |
 | `split` | b | 39 | 76.7% | 22.2% | 28 | 22/74 | 6.22M |
+| `scope-broad` | a | 82 | 79.5% | 30.2% | 38 | 26/74 | 7.30M |
+| `scope-broad` | b | 69 | 68.8% | 23.8% | 30 | 18/74 | 6.62M |
 
 - **Result:** only `scope` is outside the run-to-run variation. It finds 30 golden TPs in both runs against 20 for the baseline, and precision stays at 76–81%. Most of the added TPs are low-severity, testing and maintainability issues; core recall changes little.
 - `broad` adds 3–6 golden TPs, mostly core, at about the baseline cost. This is near the noise level.
 - `graph` adds 3–4 golden TPs, but the graph enriched only 4 of 12 PRs, and on those 4 PRs it matches the baseline. The gain is on PRs where the requests are the same as the baseline requests, so it is noise.
 - `refute`, `lenses`, `light`, `light-refute` and `split` show no gain outside the noise, and all except `refute` cost 1.5–2 times the baseline tokens. The two runs of `split` and of `light-refute` differ by 9 and 6 golden TPs.
+- `scope-broad` (`scope` + `broad`, added after the first results) finds 38 and 30 golden TPs. Run b has the same recall as `scope` with precision below 70%, and run a is the best single run (79.5% precision, 26/74 core). The two runs differ by 8 golden TPs, so the gain over `scope` is not proven. It costs about 1.5 times the `scope` tokens and 2.3 times the baseline tokens.
 - **Noise:** per-PR counts of the same arm change by up to 4 golden TPs between runs. Two runs per arm are not sufficient to rank arms with gains below about 5 golden TPs.
-- **Limits:** one judge pass per run. `baseline` run a lost 10 files of `fastimage` to timeouts in one large batch; `lenses` run a and `split` run a lost 3 files each. Reports with status `partial` (exit code 2) are counted as they are. Some runs have 1 request with unknown consumption, so their token totals are lower bounds. A third `baseline` run (`dev-0.1.16-baseline-c`) was stopped after 2 PRs and is not recorded. The `scope-broad` arm (`scope` + `broad`) is running and is not in this table.
+- **Limits:** one judge pass per run. `baseline` run a lost 10 files of `fastimage` to timeouts in one large batch; `lenses` run a and `split` run a lost 3 files each. Reports with status `partial` (exit code 2) are counted as they are. Some runs have 1 request with unknown consumption, so their token totals are lower bounds. A third `baseline` run (`dev-0.1.16-baseline-c`) was stopped after 2 PRs and is not recorded. `scope-broad` run a lost 1 file.
