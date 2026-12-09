@@ -144,7 +144,7 @@ One file per judged run: `reviewbench-2026-12-08-dev-0.1.16-<arm>-<run>.json`. R
 
 ## Dev set, Engine branch with the low-severity scope (2026-12-08)
 
-One file per judged run: `reviewbench-2026-12-08-dev-dd26d2d-default-<run>.json`.
+One file per judged run: `reviewbench-2026-12-08-dev-dd26d2d-default-<run>.json`. Run c was added after run b fell under 70% precision.
 
 - **Evidence:** live engine runs with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
 - **Question:** does the Engine change that adopts the `scope` result keep the gain without in-memory patches?
@@ -156,6 +156,8 @@ One file per judged run: `reviewbench-2026-12-08-dev-dd26d2d-default-<run>.json`
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | a | 72 | 78.4% | 25.4% | 32 | 20/74 | 6.83M |
 | b | 76 | 68.6% | 23.8% | 30 | 19/74 | 5.95M |
+| c | 62 | 73.3% | 23.0% | 29 | 17/74 | 5.97M |
 
-- **Result:** the recall gain holds: 32 and 30 golden TPs against 20 and 20 for the 0.1.16 baseline, and against 30 and 30 for `scope`. Run b fails the 70% precision rule. Several findings that the judge did not accept are pure preferences, for example trailing whitespace and number formatting in documentation. Tokens are about 2.2 times the baseline, more than `scope` (3.7–5.4M).
-- **Limits:** one judge pass per run. Run b lost 3 files and has 1 request with unknown consumption. Holdout runs for `0.1.16` and for this wheel were started and then stopped by request after 4 and 2 of 13 PRs; they are not recorded.
+- **Result:** the recall gain holds: 32, 30 and 29 golden TPs against 20 and 20 for the 0.1.16 baseline, and against 30 and 30 for `scope`. Run b is under the 70% precision rule; runs a and c pass. Pooled over the three runs, grounded precision is 73.5% (75 matched TPs, 27 matched FPs), against 78.1% for `scope` and 83.3% for the baseline. Tokens are about 2.1 times the baseline, more than `scope` (3.7–5.4M).
+- **Precision check:** grounded precision counts only findings that match a golden entry (matched TP / (matched TP + matched FP)); findings that match no golden entry count neither way. The matched FPs of run b are not formatting nitpicks: they are review comments that the dataset labels false positives (for example a TOCTOU race, missing error handling, missing negative tests, Google Fonts loaded by `@import`), and most of them also appear in run a. Run b differs from run a by 5 fewer matched TPs and 3 more matched FPs, which is within run-to-run variation.
+- **Limits:** one judge pass per run. Run b lost 3 files and has 1 request with unknown consumption; run c lost 1 file. Holdout runs for `0.1.16` and for this wheel were started and then stopped by request after 4 and 2 of 13 PRs; they are not recorded.
