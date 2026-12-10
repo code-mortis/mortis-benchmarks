@@ -26,6 +26,11 @@ L (lenses): each discovery batch gets one parallel specialist request with three
            inconsistent contracts, state and lifecycle, failure paths), one evidence round and at most 4 findings.
            Its new candidates join the batch's units before assessment. Runs at the same time as discovery.
 
+C (cache): assessment only, no prompt text change. The assessment message puts the diff and the sources before the
+           candidate and its review context, and every candidate of one file uses the same provider session. The
+           Engine assesses the candidates of one file in sequence, so a later candidate can read the file from the
+           provider's prompt cache. The supplied content and the instructions are the same.
+
 Each replacement asserts that the original text exists, so an Engine change cannot turn a variant into a no-op.
 The texts are those of mortis-engine 0.1.14 (prompt mortis-pr-prompt/v3, assessment mortis-assessment/v2).
 """
@@ -110,7 +115,8 @@ LENS = (" This is a parallel specialist discovery request, not the general revie
         "are swallowed or reported as success, and partial failure. Report at most 4 findings, the most important "
         "first. An empty result is valid. Keep the original scope and evidence requirements.")
 
-VARIANTS = ("W", "H", "R", "L", "S", "F", "D")
+VARIANTS = ("W", "H", "R", "L", "S", "F", "D", "C")
+DIFF_TITLE = "\n\nSubsequent Git diff\n\n"
 
 
 def lens_batches(engine, prepared):
@@ -253,6 +259,29 @@ def apply(variant):
         return
     if variant not in VARIANTS:
         raise SystemExit(f"Unknown prompt variant {variant!r}")
+    if variant == "C":  # assessment message layout and provider session only
+        import hashlib
+
+        from mortis_engine import workflow
+
+        request = workflow.Session.request
+
+        def cached_request(self, stage, key, *, context, **kwargs):
+            value = request(self, stage, key, context=context, **kwargs)
+            content = value.messages[0].content
+            if stage != "assessment" or DIFF_TITLE not in content:
+                return value
+            # JSON text has no blank line, so the first diff title ends the candidate context.
+            head, _, evidence = content.partition(DIFF_TITLE)
+            title, _, candidate = head.partition("\n\n")
+            message = value.messages[0].model_copy(update={"content": "\n\n".join(
+                [title, "Subsequent Git diff", evidence, "# Candidate and review context", candidate])})
+            path = context.get("current_path") or (context.get("finding") or {}).get("path") or key
+            session = hashlib.sha256(workflow.encode([self.run_id, stage, "path", path]).encode()).hexdigest()
+            return value.model_copy(update={"messages": [message, *value.messages[1:]], "session_id": session})
+
+        workflow.Session.request = cached_request
+        return
     if variant == "F":  # light discovery candidates; assessment proves them
         engine.INSTRUCTIONS = _swap(engine.INSTRUCTIONS, NOMINATE_FULL, NOMINATE_F)
         validate = engine.validate_result

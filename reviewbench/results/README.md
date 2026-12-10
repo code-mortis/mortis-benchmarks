@@ -161,3 +161,33 @@ One file per judged run: `reviewbench-2026-12-08-dev-dd26d2d-default-<run>.json`
 - **Result:** the recall gain holds: 32, 30 and 29 golden TPs against 20 and 20 for the 0.1.16 baseline, and against 30 and 30 for `scope`. Run b is under the 70% precision rule; runs a and c pass. Pooled over the three runs, grounded precision is 73.5% (75 matched TPs, 27 matched FPs), against 78.1% for `scope` and 83.3% for the baseline. Tokens are about 2.1 times the baseline, more than `scope` (3.7–5.4M).
 - **Precision check:** grounded precision counts only findings that match a golden entry (matched TP / (matched TP + matched FP)); findings that match no golden entry count neither way. The matched FPs of run b are not formatting nitpicks: they are review comments that the dataset labels false positives (for example a TOCTOU race, missing error handling, missing negative tests, Google Fonts loaded by `@import`), and most of them also appear in run a. Run b differs from run a by 5 fewer matched TPs and 3 more matched FPs, which is within run-to-run variation.
 - **Limits:** one judge pass per run. Run b lost 3 files and has 1 request with unknown consumption; run c lost 1 file. Holdout runs for `0.1.16` and for this wheel were started and then stopped by request after 4 and 2 of 13 PRs; they are not recorded.
+
+## Dev set, second pass on units with a candidate (2026-12-10)
+
+One file per judged run: `reviewbench-2026-12-10-dev-11526bf-second-pass-candidates-<run>.json`.
+
+- **Evidence:** live engine runs with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Question:** does `--second-pass=candidates` raise grounded recall on dev above the three `dev-dd26d2d-default` runs, with grounded precision in their range?
+- **Rule, set before the runs:** two runs; each must find more golden TPs than the best baseline run (32) and keep grounded precision at or above the baseline range (68.6%–78.4%) and the protocol's 70%.
+- **Engine:** wheel built from `mortis-engine` commit `11526bf` (`0.1.17` plus one change that affects only `review_sensitivity = "low_noise"`), arm `second-pass-candidates`, the protocol flags. The baseline wheel is `dd26d2d`; the commits between the two change no prompt, but `0.1.17` keeps the repair request after the last source round, which can lower the count of failed files.
+- **Inputs and judge:** the same dev set and the same muse judge as the section above.
+- **Harness:** revision `ff32893` with uncommitted changes that add the arms `assess-cache` and `second-pass-candidates-cache`; these runs do not use them.
+
+| Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Known tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| a | 104 | 81.0% | 31.7% | 40 | 24/74 | 11.93M |
+| b | 99 | 75.6% | 28.6% | 36 | 26/74 | 11.95M |
+
+- **Result:** the arm passes the rule. It finds 40 and 36 golden TPs against 32, 30 and 29, and precision stays in or above the baseline range. High-severity grounded F1 is 55.6 and 37.5 against 37.5 for every baseline run.
+- **Cost:** about two times the baseline tokens. In run a, the second discovery pass used 2.00M tokens and added 59 candidates (164 in total against about 100). Assessment used 7.45M tokens (62%) in 230 requests with no cache reads, so most of the added cost is assessment.
+- **Misses:** golden TPs in a file that has another candidate or finding (`published_nearby_other_issue` plus `same_file_other_issue`) go from 77 in baseline run a to 57 and 62. Golden TPs next to a rejected or uncertain candidate go from 3 to 13 and 15, so assessment now rejects more of what discovery finds.
+- **Limits:** one judge pass per run. The provider credits of the first key ended during run a. The 9 PRs that had completed stay as they are (in one of them only the summary request failed). The 3 PRs whose first request was rejected (`mheuss_chronicle_14`, `sdsykes_fastimage_165`, `superyyrrzz_ForgeMap_106`) ran again with a second key through the connection `opencode-go-2`, the same provider and model; this is the infrastructure rerun that the protocol permits. The first attempt at run b failed on every request for the same reason and ran again in full. The failed outputs are kept under `.local/reviewbench/quarantine/2026-12-10-credit-failure/`. Run a has 3 requests with unknown consumption, so its token total is a lower bound, and 13 second-pass units of run a failed with provider errors (`503` or unknown usage). Each run lost 1 file. No holdout run exists for this arm on this wheel.
+
+### Smoke test of the `assess-cache` arm (2026-12-10, not scored)
+
+- **Question:** does the provider cache match when the assessment message puts the diff and sources before the candidate, and all candidates of one file share a provider session (variant C)?
+- **Run:** `smoke-11526bf-assess-cache`, one PR (`ardevd_jadx-collaboration_3`), wheel `11526bf`, connection `opencode-go-2`. No judge pass.
+- **Result:** no. The 7 assessment requests had 107,845 input tokens and 226 cache-read tokens. The 4 later candidates of one file had 0, 0, 0 and 113 cache-read tokens. Discovery follow-up rounds in the same run had 98% to 99% of their input from the cache, so the provider cache works for a conversation that grows, not for this layout.
+- **Probable cause, not verified:** the output schema lists the earlier findings of the file, so it is different for each candidate, and the provider seems to place it before the message.
+- **Other fact from run a of the section above:** the first candidate of a file uses 21.8K assessment input tokens on average, and each later candidate of the same file uses 42K to 48K (113 of the 164 candidates). A cost change must lower the count of requests for one file, for example one assessment request for all candidates of a file.
+- **Decision:** the arms `assess-cache` and `second-pass-candidates-cache` stay in the protocol as a recorded negative result. Do not run them on dev.
