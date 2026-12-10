@@ -191,3 +191,25 @@ One file per judged run: `reviewbench-2026-12-10-dev-11526bf-second-pass-candida
 - **Probable cause, not verified:** the output schema lists the earlier findings of the file, so it is different for each candidate, and the provider seems to place it before the message.
 - **Other fact from run a of the section above:** the first candidate of a file uses 21.8K assessment input tokens on average, and each later candidate of the same file uses 42K to 48K (113 of the 164 candidates). A cost change must lower the count of requests for one file, for example one assessment request for all candidates of a file.
 - **Decision:** the arms `assess-cache` and `second-pass-candidates-cache` stay in the protocol as a recorded negative result. Do not run them on dev.
+
+## Dev set, each earlier assessment supplied once (2026-12-10)
+
+One file per judged run: `reviewbench-2026-12-10-dev-79a0a89-single-history-<run>.json`.
+
+- **Evidence:** live engine runs with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Question:** does the assessment history policy `single-history/v1` lower the assessment tokens with no loss of quality against the two `dev-11526bf-second-pass-candidates` runs?
+- **Rule, set before the runs:** two runs; fewer tokens, and each run finds no fewer than 36 to 40 golden TPs with grounded precision in the range of those runs (75.6%–81.0%).
+- **Engine:** wheel built from `mortis-engine` commit `79a0a89` (branch `feat/grouped-assessment`), arm `second-pass-candidates`, the protocol flags. The policy removes the copies of an earlier assessment from the assessment request: the copy in the history snapshot and the prior candidate that created the finding. The later commit `ed4c551` keeps a prior candidate whose proposal text the finding does not hold; these runs do not include it, so the released rule removes a little less.
+- **Inputs, judge and harness:** the same dev set, muse judge and harness revision as the section above. All requests used the connection `opencode-go-2`.
+
+| Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Candidates | Assessment tokens | Assessment tokens per candidate | Known tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| second pass a | 104 | 81.0% | 31.7% | 40 | 24/74 | 164 | 7.45M | 45.5K | 11.93M |
+| second pass b | 99 | 75.6% | 28.6% | 36 | 26/74 | 162 | 6.73M | 41.6K | 11.95M |
+| single history a | 91 | 82.1% | 31.7% | 40 | 29/74 | 141 | 4.31M | 30.6K | 8.79M |
+| single history b | 123 | 77.8% | 38.9% | 49 | 30/74 | 188 | 6.00M | 31.9K | 11.64M |
+
+- **Result:** the change passes the rule on quality and on the assessment cost for each candidate. The runs find 40 and 49 golden TPs against 40 and 36, and precision stays in the range. High-severity grounded F1 is 62.5 and 55.6 against 55.6 and 37.5. Assessment uses 30.6K and 31.9K tokens for each candidate against 45.5K and 41.6K, about 28% less.
+- **Total tokens:** not a clean comparison. Run a has a lower total (8.79M) in part because one PR failed. Run b has almost the same total as the earlier runs (11.64M) because discovery gave 188 candidates against 162 to 164 and used 5.56M tokens against 4.39M and 5.13M. The count of candidates changes between runs of one engine; the policy does not touch discovery.
+- **Misses:** golden TPs next to a rejected or uncertain candidate are 11 and 8, against 13 and 15.
+- **Limits:** one judge pass per run. In run a, `mheuss_chronicle_14` failed with provider HTTP 503 errors (0 candidates, 0 golden TPs; the other three runs find 3 there); it is not an infrastructure failure before the first request, so it did not run again. Run a has 1 request with unknown consumption. Two runs for each arm do not separate a quality gain from the noise between runs (3 to 9 golden TPs in earlier sections). No holdout run.
