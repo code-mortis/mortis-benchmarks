@@ -251,3 +251,11 @@ class DuplicateTest(unittest.TestCase):
                                                    {"covered_golden_indices": [1]}, {"covered_golden_indices": []}]},
                    "pr-b": {"candidate_findings": [{"covered_golden_indices": [1]}]}}
         self.assertEqual(rb.duplicate_hits(details), {"goldens": 1, "extra_findings": 2})
+
+
+class ApplyDedupeTest(unittest.TestCase):
+    def test_merged_away_keeps_the_most_severe_then_the_first(self):
+        import apply_dedupe_replay as apply
+        findings = [{"id": "a", "severity": "low"}, {"id": "b", "severity": "critical"},
+                    {"id": "c", "severity": "medium"}, {"id": "d", "severity": "medium"}]
+        self.assertEqual(apply.merged_away(findings, [["a", "b"], ["d", "c"]]), {"a", "d"})

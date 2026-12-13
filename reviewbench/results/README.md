@@ -287,3 +287,26 @@ Files: `reviewbench-2026-12-13-dev-0c32d56-parallel-context-b.json` and `-c.json
 - **What holds:** without the sequential second pass, quality stays in the range of the second pass (38–43 against 42–53), the median case is about 33% shorter (660–669 s against 965–1004 s), and runs take 78–82 min against 99–106. Known tokens are about 25% higher (9.7M–10.9M against 8.0M–8.6M). The runs find 5 and 7 golden TPs that the four earlier runs never found.
 - **Fixes in live use:** `dedupe/v1` merged 32 duplicates in run b (48 requests, no stage error) and cut golden TPs with duplicate findings from 33 to 7 and 9. Of those remaining, 13 of 16 are pairs within 5 lines that the merge kept apart ("when unsure, not a duplicate"), and 3 are farther apart. No request had unknown consumption. In run b, the second look covered 2 units whose first look returned an invalid result.
 - **Limits:** one judge pass per run; the first judge pass of run b failed on one PR (the judge returned invalid JSON) and only the judge ran again. 12 PRs.
+
+## Dev set, duplicate merge instruction v2, replay of the confirmation runs (2026-12-13)
+
+- **Evidence:** live merge requests only (no discovery or assessment), live LLM judge passes of derived reports, offline ReviewBench judging CLI. Files: `.local/reviewbench/dedupe-replay/v1.json` and `v2.json` (local), harness `harness/dedupe_replay.py` and `harness/apply_dedupe_replay.py`.
+- **Question:** the confirmation runs failed only the duplicate limit (7 and 9 golden TPs covered by more than one finding, limit 5). Does a less conservative merge instruction fix that without merging different defects?
+- **Method:** the engine's clusters of near findings were rebuilt from the final findings of `dev-0c32d56-parallel-context-b` and `-c` (50 clusters) and one merge request per cluster was sent with each instruction, through `opencode-go-2` at effort high. Pairs in a cluster were labelled from the judge: positive when both findings cover the same golden TP (8), negative when they cover only different golden TPs (29), otherwise unlabelled (99). Then the v2 groups were applied to the saved reports (most severe kept, as the engine does) as labels `…-b-dedupe2` and `…-c-dedupe2`, which the judge scored again.
+
+| Instruction | Positive pairs merged | Negative pairs merged | Unlabelled pairs merged | Failed requests | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v1 (engine `0c32d56`) | 1 of 8 | 0 of 29 | 1 of 99 | 0 | 0.12M |
+| v2 | 5 of 8 | 0 of 29 | 16 of 99 | 0 | 0.15M |
+
+| Run | Findings | Grounded precision | Golden TPs found | Golden TPs with duplicate findings | Median case wall time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| confirmation b (v1) | 143 | 75.9% | 46 | 7 | 669 s |
+| b with v2 merges | 134 | 74.1% | 45 | 4 | 669 s |
+| confirmation c (v1) | 111 | 72.9% | 42 | 9 | 660 s |
+| c with v2 merges | 100 | 70.8% | 40 | 5 | 660 s |
+
+- **Result:** with v2 both runs pass every condition of `arms_note_2026_12_13b` (at least 38 golden TPs, precision at or above 70%, median below 965 s, at most 5 golden TPs with duplicate findings). This is a derived evaluation: the v2 groups were applied to the saved v1 output, not produced by a fresh engine run.
+- **Lost golden TPs, traced:** b lost 1 and c lost 3 and gained 1. Two of c's losses (golden 13 and 17 of `mheuss_chronicle_14`, two golden entries for the same fixed `/tmp/chronicle-test-dummy` path) follow a correct merge: the kept finding is the broader report of the same defect (lines 186–210) and the judge matched only the narrower one (187–191). The other two losses involve no merged finding; they are variation between judge passes. A manual reading of 8 unlabelled v2 merges found 6 clear duplicates and 2 related issues on the same lines.
+- **Engine:** v2 is `dedupe/v2` in `mortis-engine` commit `7997887`; runs saved with `dedupe/v1` keep the v1 instruction.
+- **Recall:** with v2 the mean of b and c is 42.5 golden TPs against 40.5 for the sequential second pass: the same quality, about 33% faster, about 25% more tokens.
