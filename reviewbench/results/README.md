@@ -233,15 +233,15 @@ One file per judged run: `reviewbench-2026-12-13-dev-726e949-timing-<run>.json` 
 
 Timing from the request records (seconds; median over the 12 cases; a stage span is from its first queued request to its last settled request):
 
-| Run | Case wall time | First discovery pass | Second discovery pass | Assessment | Assessment request time ÷ span | Sum of case wall times |
+| Run | Case wall time | First discovery pass | Second discovery pass | Assessment | Assessment requests in flight (request time ÷ span: median, range) | Sum of case wall times |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A a | 1274 | 246 | 375 | 517 | 1.0 to 2.9, mostly near 1 | 288 min |
-| A b | 1273 | 252 | 405 | 542 | 1.0 to 2.7, mostly near 1 | 327 min |
-| B2 a | 965 | 330 | 342 | 249 | 2.4 to 3.5 | 205 min |
-| B2 b | 1004 | 289 | 400 | 253 | 2.6 to 3.7 | 198 min |
+| A a | 1274 | 246 | 375 | 517 | 1.4 (1.0–2.9) | 288 min |
+| A b | 1273 | 252 | 405 | 542 | 1.4 (1.0–2.7) | 327 min |
+| B2 a | 965 | 330 | 342 | 249 | 3.3 (2.7–3.9) | 205 min |
+| B2 b | 1004 | 289 | 400 | 253 | 3.2 (2.6–3.9) | 198 min |
 
 - **Result:** B2 passes the rule. It finds 38 and 43 golden TPs against 38 and 40, and precision stays above 70% (75.0% and 78.8% against 77.5% and 72.9%). Assessment uses about 20K tokens for each candidate against 36K to 42K (−48%), and its largest candidate input falls from 73K–119K to 40K–52K tokens. The assessment stage median falls from 517–542 s to 249–253 s (−53%), the median case from 1273 s to 965–1004 s (−22% to −24%) and the sum of case times from 288–327 min to 198–205 min. Discovery tokens do not change (4.6M–6.0M), as expected.
-- **Assessment runs one request at a time today:** in arm A, the sum of the assessment request times is close to the assessment span in most cases (for example 2160 s of requests in a 2016 s stage), although `concurrency` is 4. In B2 the ratio is about 3. The timing confirms the serial chain that `docs/review-latency` inferred from saved runs.
+- **Assessment barely runs in parallel today:** in arm A, assessment has a median of 1.4 requests in flight with `concurrency = 4`, and about 1 in the cases with the most candidates (2160 s of requests in a 2016 s stage in `mheuss_chronicle_14`, run a). In B2 the median is 3.2 to 3.3. The timing confirms the serial chain that `docs/review-latency` inferred from saved runs.
 - **Waits:** admission waits are about 0 s, because two cases with `concurrency = 4` fill the 8 slots of the connection only rarely. The time that the run holds a request back (serial groups, `concurrency`) does not count as a wait; see [Timing](../README.md#timing).
 - **Misses:** golden TPs next to a rejected or uncertain candidate are 14 and 11 in B2, against 12 and 14 in A. High-severity grounded F1 is 37.5 and 47.1 against 46.2 and 46.2; it is too noisy on 12 PRs to rank arms.
 - **Limits:** one judge pass per run; two runs for each arm. The A runs find 38 and 40 golden TPs, fewer than the 40 and 49 of the `single-history` runs on 0.1.17; the engine changed between those versions, so the arms compare only with each other. Second-pass units ended with `second_pass_invalid_result` 1 and 1 time in A and 3 and 5 times in B2; that stage is the same code in both arms, and the first-pass coverage of those files stayed complete. A b and B2 b each have one failed assessment (an output limit and an evidence-contract failure). No file was lost, no request has unknown consumption and every request has its times. Duplicates inside one review are not counted separately; the finding counts (132 and 105 against 115 and 142) show no rise. No holdout run.
