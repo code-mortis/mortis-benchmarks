@@ -579,6 +579,10 @@ def compare(args):
     print(f"\n{'label':34s} {timing_header()}")
     for label in loaded:
         print(f"{label[:34]:34s} {timing_line(run_rows(label, [{'id': pr} for pr in sorted(per_label[label])]))}")
+    print(f"\n{'label':34s} golden findings covered by more than one finding, extra findings on them")
+    for label in loaded:
+        dup = duplicate_hits(judged(label))
+        print(f"{label[:34]:34s} {dup['goldens']:3d} {dup['extra_findings']:3d}")
     if LATENCY_TARGETS.exists():
         targets = json.loads(LATENCY_TARGETS.read_text())
         print(f"\n{'label':34s} dev targets: sometimes found (of {len(targets['sometimes_found'])}), never found (of {len(targets['never_found'])})")
@@ -642,6 +646,13 @@ def covered_tps(label):
     tps = {(c, i) for c in PROTOCOL["subsets"]["dev"] for i, g in enumerate(golden_findings(c)) if g.get("tp_fp") == "tp"}
     return {(pr, i) for pr, e in judged(label).items() for c in e["candidate_findings"]
             for i in c.get("covered_golden_indices") or []} & tps
+
+
+def duplicate_hits(details):
+    """Golden findings that more than one reported finding covers, and the extra findings on them."""
+    hits = collections.Counter((pr, i) for pr, entry in details.items() for finding in entry["candidate_findings"]
+                               for i in set(finding.get("covered_golden_indices") or []))
+    return {"goldens": sum(v > 1 for v in hits.values()), "extra_findings": sum(v - 1 for v in hits.values() if v > 1)}
 
 
 def timing_header():

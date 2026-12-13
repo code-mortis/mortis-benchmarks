@@ -243,3 +243,11 @@ class TargetsTest(unittest.TestCase):
         self.assertEqual((len(s), len(n)), (39, 64))
         self.assertFalse(s & n)
         self.assertTrue({pr for pr, _ in s | n} <= set(rb.PROTOCOL["subsets"]["dev"]))
+
+
+class DuplicateTest(unittest.TestCase):
+    def test_duplicate_hits_count_goldens_covered_twice(self):
+        details = {"pr-a": {"candidate_findings": [{"covered_golden_indices": [1]}, {"covered_golden_indices": [1, 2]},
+                                                   {"covered_golden_indices": [1]}, {"covered_golden_indices": []}]},
+                   "pr-b": {"candidate_findings": [{"covered_golden_indices": [1]}]}}
+        self.assertEqual(rb.duplicate_hits(details), {"goldens": 1, "extra_findings": 2})
