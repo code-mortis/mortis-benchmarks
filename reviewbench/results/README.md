@@ -266,3 +266,24 @@ One file: `reviewbench-2026-12-13-dev-67317fd-parallel-context-a.json`.
 - **Tokens:** 10.32M including the known requests of the case with unknown consumption; the score file totals 9.12M because a report with unknown consumption has no total. Discovery used 3.00M for first looks and 3.02M for second looks; assessment 4.22M for 216 candidates.
 - **Duplicates:** 33 golden findings are each covered by two reported findings, against 0 in both B2 runs: the two looks report the same defect in different words, and only exact repeats merge. The judge does not lower precision for them, but about one finding in five repeats another. The engine needs a duplicate merge before this arm can be adopted.
 - **Limits:** one run and one judge pass. Two confirmation runs are needed before any claim.
+
+## Dev set, parallel second look and context package, confirmation runs (2026-12-13)
+
+Files: `reviewbench-2026-12-13-dev-0c32d56-parallel-context-b.json` and `-c.json`.
+
+- **Evidence:** live engine runs with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Rule, set before the runs** (`arms_note_2026_12_13b`): confirmed when each run finds at least 38 golden TPs, micro grounded precision stays at or above 70%, the median case wall time is below 965 s, and at most 5 golden TPs are covered by more than one finding. A recall gain is claimed only if the mean of b and c exceeds the B2 mean (40.5) by more than 9.
+- **Engine:** wheel from `mortis-engine` commit `0c32d56` (branch `feat/parallel-discovery`): the arm of the exploratory run plus three fixes: unknown consumption stops its stage only under a token budget; either look covers a unit; `dedupe/v1` merges duplicate confirmed findings (one request per cluster of findings within 5 lines, the most severe kept). Arm `parallel-context`, connection `opencode-go-2`, muse judge.
+
+| Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Golden TPs with duplicate findings | Sometimes found (of 39) | Never found before (of 64) | Median case wall time | Run time | Known tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B2 a | 132 | 75.0% | 30.2% | 38 | 24/74 | 0 | 15 | 0 | 965 s | 106 min | 8.64M |
+| B2 b | 105 | 78.8% | 34.1% | 43 | 29/74 | 0 | 20 | 0 | 1004 s | 99 min | 7.97M |
+| exploratory a (`67317fd`) | 173 | 77.2% | 42.1% | 53 | 32/74 | 33 | 21 | 10 | 652 s | 79 min | 10.32M |
+| confirmation b | 143 | 75.9% | 36.5% | 46 | 32/74 | 7 | 17 | 7 | 669 s | 82 min | 10.90M |
+| confirmation c | 111 | 72.9% | 33.3% | 42 | 28/74 | 9 | 15 | 5 | 660 s | 78 min | 9.68M |
+
+- **Result: not confirmed by the rule.** Golden TPs (46, 42), precision (75.9%, 72.9%) and time (669 s, 660 s) pass; duplicates fail: 7 and 9 golden TPs are covered by more than one finding, above the limit of 5. No recall gain is claimed: the mean of b and c (44) is 3.5 above the B2 mean, inside the noise. The 53 golden TPs of the exploratory run were a high draw.
+- **What holds:** without the sequential second pass, quality stays in the range of the second pass (38–43 against 42–53), the median case is about 33% shorter (660–669 s against 965–1004 s), and runs take 78–82 min against 99–106. Known tokens are about 25% higher (9.7M–10.9M against 8.0M–8.6M). The runs find 5 and 7 golden TPs that the four earlier runs never found.
+- **Fixes in live use:** `dedupe/v1` merged 32 duplicates in run b (48 requests, no stage error) and cut golden TPs with duplicate findings from 33 to 7 and 9. Of those remaining, 13 of 16 are pairs within 5 lines that the merge kept apart ("when unsure, not a duplicate"), and 3 are farther apart. No request had unknown consumption. In run b, the second look covered 2 units whose first look returned an invalid result.
+- **Limits:** one judge pass per run; the first judge pass of run b failed on one PR (the judge returned invalid JSON) and only the judge ran again. 12 PRs.
