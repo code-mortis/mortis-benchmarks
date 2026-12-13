@@ -228,3 +228,18 @@ class TimingTest(unittest.TestCase):
         line = rb.timing_line(rows)
         self.assertIn("90.0", line)
         self.assertIn(" 1/2", line)
+
+
+class TargetsTest(unittest.TestCase):
+    def test_target_counts_use_case_and_golden_index(self):
+        targets = {"sometimes_found": [["pr-a", 1], ["pr-b", 0]], "never_found": [["pr-a", 2]]}
+        self.assertEqual(rb.target_counts({("pr-a", 1), ("pr-a", 3)}, targets), {"sometimes_found": 1, "never_found": 0})
+        self.assertEqual(rb.target_counts({("pr-a", 2), ("pr-b", 0)}, targets), {"sometimes_found": 1, "never_found": 1})
+
+    def test_frozen_targets_partition_dev_golden_indices(self):
+        targets = __import__("json").loads(rb.LATENCY_TARGETS.read_text())
+        s = {tuple(x) for x in targets["sometimes_found"]}
+        n = {tuple(x) for x in targets["never_found"]}
+        self.assertEqual((len(s), len(n)), (39, 64))
+        self.assertFalse(s & n)
+        self.assertTrue({pr for pr, _ in s | n} <= set(rb.PROTOCOL["subsets"]["dev"]))

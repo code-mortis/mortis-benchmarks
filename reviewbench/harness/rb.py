@@ -579,6 +579,12 @@ def compare(args):
     print(f"\n{'label':34s} {timing_header()}")
     for label in loaded:
         print(f"{label[:34]:34s} {timing_line(run_rows(label, [{'id': pr} for pr in sorted(per_label[label])]))}")
+    if LATENCY_TARGETS.exists():
+        targets = json.loads(LATENCY_TARGETS.read_text())
+        print(f"\n{'label':34s} dev targets: sometimes found (of {len(targets['sometimes_found'])}), never found (of {len(targets['never_found'])})")
+        for label in loaded:
+            counts = target_counts(covered_tps(label), targets)
+            print(f"{label[:34]:34s} {counts['sometimes_found']:3d} {counts['never_found']:3d}")
     print("\nCovered golden TPs per PR")
     totals = collections.Counter(r["pr"] for r in miss_rows(args.labels[0]))
     print(f"{'PR':46s} {'gold':>4s} " + " ".join(f"{label[:12]:>12s}" for label in loaded))
@@ -622,6 +628,20 @@ def request_timing(requests):
             "span_seconds": round(max(q["finished_at"] for q in timed) - origin, 1),
             "first_assessment_seconds": round(min(verdicts) - origin, 1) if verdicts else None,
             "stages": stages}
+
+
+LATENCY_TARGETS = HARNESS / "latency_targets.json"
+
+
+def target_counts(covered, targets):
+    """Golden TPs of the frozen sometimes-found and never-found sets that a run covered."""
+    return {name: sum(tuple(item) in covered for item in targets[name]) for name in ("sometimes_found", "never_found")}
+
+
+def covered_tps(label):
+    tps = {(c, i) for c in PROTOCOL["subsets"]["dev"] for i, g in enumerate(golden_findings(c)) if g.get("tp_fp") == "tp"}
+    return {(pr, i) for pr, e in judged(label).items() for c in e["candidate_findings"]
+            for i in c.get("covered_golden_indices") or []} & tps
 
 
 def timing_header():
