@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import statistics
 import subprocess
 import tempfile
 import time
@@ -575,6 +576,9 @@ def compare(args):
             for request in (read_report(LOCAL / "runs" / label / f"{pr}.json").get("usage") or {}).get("requests") or []:
                 tokens += (request.get("usage") or {}).get("total_tokens") or 0
         print(f"{label[:34]:34s} {sum(r['cause'] == 'covered' for r in core):3d}/{len(core)}  {tokens / 1e6:.2f}M")
+    print(f"\n{'label':34s} {timing_header()}")
+    for label in loaded:
+        print(f"{label[:34]:34s} {timing_line(run_rows(label, [{'id': pr} for pr in sorted(per_label[label])]))}")
     print("\nCovered golden TPs per PR")
     totals = collections.Counter(r["pr"] for r in miss_rows(args.labels[0]))
     print(f"{'PR':46s} {'gold':>4s} " + " ".join(f"{label[:12]:>12s}" for label in loaded))
@@ -583,6 +587,58 @@ def compare(args):
 
 
 # --- score -------------------------------------------------------------------
+
+TIMING_STAGES = ("discovery_1", "discovery_2", "assessment", "summary", "other")
+
+
+def timing_stage(request):
+    if request.get("stage") == "analysis":
+        return "discovery_2" if ":discovery:2:" in request.get("task_key", "") else "discovery_1"
+    return request.get("stage") if request.get("stage") in ("assessment", "summary") else "other"
+
+
+def request_timing(requests):
+    """Wall-clock timing by stage from the engine's request records, or None for an engine without request times.
+
+    Seconds are relative to the first queued request. wait is time spent waiting for admission (a connection
+    slot or a budget settlement); busy is time from dispatch to settlement.
+    """
+    timed = [q for q in requests if all(isinstance(q.get(k), (int, float))
+                                        for k in ("queued_at", "started_at", "finished_at"))]
+    if not timed:
+        return None
+    origin = min(q["queued_at"] for q in timed)
+    stages = {}
+    for name in TIMING_STAGES:
+        rows = [q for q in timed if timing_stage(q) == name]
+        if rows:
+            stages[name] = {"requests": len(rows),
+                            "start": round(min(q["queued_at"] for q in rows) - origin, 1),
+                            "end": round(max(q["finished_at"] for q in rows) - origin, 1),
+                            "wait_seconds": round(sum(q["started_at"] - q["queued_at"] for q in rows), 1),
+                            "busy_seconds": round(sum(q["finished_at"] - q["started_at"] for q in rows), 1)}
+    verdicts = [q["finished_at"] for q in timed if timing_stage(q) == "assessment" and q.get("status") == "completed"]
+    return {"untimed_requests": len(requests) - len(timed),
+            "span_seconds": round(max(q["finished_at"] for q in timed) - origin, 1),
+            "first_assessment_seconds": round(min(verdicts) - origin, 1) if verdicts else None,
+            "stages": stages}
+
+
+def timing_header():
+    return ("median case wall s, timed cases; per stage: median span s / total wait s ("
+            + ", ".join(TIMING_STAGES[:4]) + ")")
+
+
+def timing_line(rows):
+    walls = [r["wall_seconds"] for r in rows if r["wall_seconds"] is not None]
+    timed = [r["timing"] for r in rows if r["timing"]]
+    parts = [f"{statistics.median(walls):7.1f}" if walls else "      —", f"{len(timed):2d}/{len(rows)}"]
+    for name in TIMING_STAGES[:4]:
+        stages = [t["stages"][name] for t in timed if name in t["stages"]]
+        parts.append(f"{statistics.median(s['end'] - s['start'] for s in stages):6.1f}/"
+                     f"{sum(s['wait_seconds'] for s in stages):<6.0f}" if stages else "     —/—     ")
+    return " ".join(parts)
+
 
 def run_rows(label, cases):
     rows = []
@@ -601,6 +657,7 @@ def run_rows(label, cases):
                      "requests": len(requests),
                      "consumption_unknown": sum(bool(q.get("consumption_unknown")) for q in requests),
                      "total_tokens": (report.get("usage") or {}).get("total_tokens"),
+                     "timing": request_timing(requests),
                      "provider": report.get("provider"), "model": report.get("model"),
                      "report_sha256": sha256(f"{base}.json") if report else None})
     return rows

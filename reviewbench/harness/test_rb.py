@@ -193,3 +193,38 @@ class MissTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TimingTest(unittest.TestCase):
+    def request(self, stage, key, queued, started, finished, status="completed"):
+        return {"stage": stage, "task_key": key, "status": status,
+                "queued_at": queued, "started_at": started, "finished_at": finished}
+
+    def test_request_timing_groups_stages_and_measures_wait(self):
+        requests = [self.request("analysis", "pr:x:round:0", 100.0, 100.0, 130.0),
+                    self.request("analysis", "pr:x:discovery:2:round:0", 130.0, 131.0, 160.0),
+                    self.request("assessment", "candidate-a", 130.0, 140.0, 150.0),
+                    self.request("assessment", "candidate-b", 131.0, 150.0, 155.0, status="failed"),
+                    self.request("summary", "summary", 160.0, 160.0, 165.0),
+                    {"stage": "analysis", "task_key": "pr:y:round:0"}]  # an older engine record without times
+        timing = rb.request_timing(requests)
+        self.assertEqual(timing["untimed_requests"], 1)
+        self.assertEqual(timing["span_seconds"], 65.0)
+        self.assertEqual(timing["first_assessment_seconds"], 50.0)
+        self.assertEqual(timing["stages"]["discovery_1"], {"requests": 1, "start": 0.0, "end": 30.0,
+                                                           "wait_seconds": 0.0, "busy_seconds": 30.0})
+        self.assertEqual(timing["stages"]["discovery_2"]["wait_seconds"], 1.0)
+        self.assertEqual(timing["stages"]["assessment"], {"requests": 2, "start": 30.0, "end": 55.0,
+                                                          "wait_seconds": 29.0, "busy_seconds": 15.0})
+        self.assertEqual(set(timing["stages"]), {"discovery_1", "discovery_2", "assessment", "summary"})
+
+    def test_reports_without_request_times_have_no_timing(self):
+        self.assertIsNone(rb.request_timing([{"stage": "analysis", "task_key": "pr:x:round:0"}]))
+        self.assertIsNone(rb.request_timing([]))
+
+    def test_timing_line_tolerates_untimed_runs(self):
+        rows = [{"wall_seconds": 60.0, "timing": None}, {"wall_seconds": 120.0, "timing": rb.request_timing(
+            [self.request("assessment", "candidate-a", 0.0, 4.0, 10.0)])}]
+        line = rb.timing_line(rows)
+        self.assertIn("90.0", line)
+        self.assertIn(" 1/2", line)

@@ -13,8 +13,21 @@ The score is a private offline run of the public judging CLI. It is not a leader
 5. `adapt` writes one file per case of the chosen set in the ReviewBench [judging input format](https://github.com/review-bench/ReviewBench/blob/main/docs/JUDGING_INPUT.md). Each finding message is the `content` of one report finding. A case without a report gets an empty findings file, so it stays in every recall denominator. (The judge drops a PR that has no file.) `--all-candidates` also writes the diagnostic arm `<label>-all-candidates` with every assessed candidate, including rejected and uncertain ones; use it only to measure the assessment ceiling.
 6. The unmodified ReviewBench judge (`npm run judge`) matches, classifies and scores the findings.
 7. `misses` explains, without an LLM, why each golden TP of a judged run was not covered: excluded file (with the preview's detailed reason), outside the review scope, failed file, a published finding nearby that describes another issue, a rejected or uncertain candidate nearby, another issue in the same file, or no candidate in the file. Nearby means the same file and line ranges within 5 lines.
-8. `compare` prints judged labels side by side (grounded, augmented and high-severity F1, micro and macro) and the covered golden TPs per PR, the core recall (golden TPs in correctness, reliability, security and performance, the categories the Engine prompt targets) and the known tokens of each label. It warns when labels were judged on different PR sets or with different judge models.
-9. `score` records the judge results with the engine, arm, set, input and judge provenance.
+8. `compare` prints judged labels side by side (grounded, augmented and high-severity F1, micro and macro) and the covered golden TPs per PR, the core recall (golden TPs in correctness, reliability, security and performance, the categories the Engine prompt targets), the known tokens and the timing of each label. It warns when labels were judged on different PR sets or with different judge models.
+9. `score` records the judge results with the engine, arm, set, input and judge provenance. Each run row has `timing` when the engine saves request times (see [Timing](#timing)). For an engine without them, `timing` is `null`; use the case `wall_seconds`.
+
+### Timing
+
+An engine that saves request times has `queued_at`, `started_at` and `finished_at` in each `usage.requests` record. `timing` is computed from these records of one case. All seconds count from the first queued request.
+
+- `span_seconds`: from the first queued request to the last settled request.
+- `first_assessment_seconds`: when the first assessment request completed.
+- `stages`: one entry each for `discovery_1` (the first discovery pass), `discovery_2` (the second pass: task keys with `:discovery:2:`), `assessment`, `summary` and `other`. Each entry has `requests`, `start`, `end`, `wait_seconds` (the sum of the waits for a connection slot or a token budget) and `busy_seconds` (the sum of the times from dispatch to settlement).
+- `untimed_requests`: records without the three times, for example a request left running by a process that stopped.
+
+`compare` prints the median case wall time and, for each stage, the median of `end - start` and the total wait.
+
+The wait counts only admission: the eight request slots that all runs of a connection share, and a token budget. Two cases run at once (`jobs` in `protocol.json`), so the waits of one case can come from the requests of the other. A request that the run itself holds back, because of `concurrency` or a serial assessment group, has not started to wait yet. That delay shows as a stage `end - start` much longer than `busy_seconds` divided by `concurrency`.
 
 The engine is always the PyPI release named in `protocol.json` (`uvx --isolated --from mortis-engine==<version> mortis`), never a local checkout. The engine sees only Git objects, plus the PR title and description in the `pr-text` arm. It has no network path to the upstream PR discussion. The golden set stays in the ReviewBench checkout.
 
