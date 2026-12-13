@@ -245,3 +245,23 @@ Timing from the request records (seconds; median over the 12 cases; a stage span
 - **Waits:** admission waits are about 0 s, because two cases with `concurrency = 4` fill the 8 slots of the connection only rarely. The time that the run holds a request back (serial groups, `concurrency`) does not count as a wait; see [Timing](../README.md#timing).
 - **Misses:** golden TPs next to a rejected or uncertain candidate are 14 and 11 in B2, against 12 and 14 in A. High-severity grounded F1 is 37.5 and 47.1 against 46.2 and 46.2; it is too noisy on 12 PRs to rank arms.
 - **Limits:** one judge pass per run; two runs for each arm. The A runs find 38 and 40 golden TPs, fewer than the 40 and 49 of the `single-history` runs on 0.1.17; the engine changed between those versions, so the arms compare only with each other. Second-pass units ended with `second_pass_invalid_result` 1 and 1 time in A and 3 and 5 times in B2; that stage is the same code in both arms, and the first-pass coverage of those files stayed complete. A b and B2 b each have one failed assessment (an output limit and an evidence-contract failure). No file was lost, no request has unknown consumption and every request has its times. Duplicates inside one review are not counted separately; the finding counts (132 and 105 against 115 and 142) show no rise. No holdout run.
+
+## Dev set, parallel second look and context package, exploratory run (2026-12-13)
+
+One file: `reviewbench-2026-12-13-dev-67317fd-parallel-context-a.json`.
+
+- **Evidence:** live engine run with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry. One exploratory run.
+- **Question:** without the sequential second pass, does an independent second look at the same time as the first, plus a deterministic context package, keep the quality of the second pass and cut time?
+- **Rule, set before the run** (`arms_note_2026_12_13`): go on to two confirmation runs when the run finds at least 38 golden TPs, micro grounded precision stays at or above 70% and the median case wall time is below 965 s. Diagnostic: golden TPs of `harness/latency_targets.json`.
+- **Engine:** wheel from `mortis-engine` commit `67317fd` (branch `feat/parallel-discovery`, with `independent/v1` assessment), arm `parallel-context`: `--second-pass=parallel` and `context_package = true`, the protocol flags. Connection `opencode-go-2`, muse judge. Baseline: the two `dev-5baa9d7-independent` runs of the section above (same assessment, sequential second pass), not run again.
+
+| Run | Findings | Grounded precision | Grounded recall | Golden TPs found | Core recall | Sometimes found (of 39) | Never found before (of 64) | Median case wall time | Run time | Known tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B2 a | 132 | 75.0% | 30.2% | 38 | 24/74 | 15 | 0 | 965 s | 106 min | 8.64M |
+| B2 b | 105 | 78.8% | 34.1% | 43 | 29/74 | 20 | 0 | 1004 s | 99 min | 7.97M |
+| parallel-context a | 173 | 77.2% | 42.1% | 53 | 32/74 | 21 | 10 | 652 s | 79 min | 10.32M (one case partly unknown) |
+
+- **Result:** the run passes the rule. It finds 53 golden TPs, 10 more than the better B2 run, which is above the 9 golden TPs of noise seen between runs of one arm. Precision stays in range. It finds 10 golden TPs that none of the four earlier runs found. The median case is 33% shorter. The arm does not separate the effect of the parallel look from the effect of the context package.
+- **Failure:** in `sdsykes_fastimage_165` one first-look request timed out with unknown consumption. The rule that unknown consumption stops the stage then failed the later analysis requests of that case: 3 files lost first-look coverage and 3 second looks failed with `usage_unknown`. 6 golden TPs are `file_failed` there. The B2 runs lost no file in that case.
+- **Tokens:** 10.32M including the known requests of the case with unknown consumption; the score file totals 9.12M because a report with unknown consumption has no total. Discovery used 3.00M for first looks and 3.02M for second looks; assessment 4.22M for 216 candidates.
+- **Limits:** one run and one judge pass. Two confirmation runs are needed before any claim. Duplicates between the two looks are not counted separately.
