@@ -331,3 +331,19 @@ File: `reviewbench-2026-12-14-holdout-7997887-parallel-context.json`. Comparator
 - **Provider outage:** from 01:06 on 2026-12-14, `opencode-go` answered HTTP 503. Twelve PRs had finished without a 503. In `simnaut_emdash_2` (375 files, 484 candidates) 287 of 959 requests failed with 503, 41 duplicate merges failed, and the summary failed. The protocol allows no selective rerun of a case that failed after its first request, so the case is counted as it is. The judge failed on every PR while the outage lasted and passed on the ninth attempt at 08:18.
 - **Time and size:** the median case took 1910 s against 1073 s for the comparator, with a different engine and a slower provider (10.9 s per 1,000 output tokens today, against 7.7–10.5 in earlier saved runs). In the 375-file PR the two looks produced 484 candidates, and assessment at `concurrency = 4` took most of 3 h 20 min.
 - **Limits:** one run and one judge pass; the comparator is a different engine generation.
+
+## Duplicate merge window, replay on holdout and dev (2026-12-14)
+
+- **Evidence:** live merge requests only, scored against existing judge results. Files: `.local/reviewbench/dedupe-replay/{holdout,dev}-v2-n{20,50}.json` (local), harness `dedupe_replay.py --near-lines --set`.
+- **Question:** 8 of the 15 holdout golden TPs with duplicate findings are two findings of one file more than 5 lines apart, which `dedupe/v2` never compares. Does a wider cluster window merge them without merging different defects?
+- **Method:** as in the v2 replay above, on the final findings of `holdout-7997887-parallel-context` (already merged by `dedupe/v2` in the engine) and of the dev `…-dedupe2` labels, with the v2 instruction and clusters chained within 20 or 50 lines.
+
+| Window | Set | Clusters | Positive pairs merged | Negative pairs merged | Unlabelled pairs merged | Tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 20 lines | holdout | 138 | 0 of 8 | 0 of 20 | 47 of 511 | 0.32M |
+| 20 lines | dev | 45 | 2 of 3 | 0 of 24 | 6 of 85 | 0.11M |
+| 50 lines | holdout | 127 | 4 of 10 | 0 of 42 | 55 of 857 | 0.35M |
+| 50 lines | dev | 50 | 2 of 3 | 0 of 30 | 7 of 120 | 0.13M |
+
+- **Result:** no window merged a pair of different defects (0 of 116 negative pairs). The 50-line window merged the most known duplicates (6 of 13). If its 4 holdout merges remove 4 of the 15 golden TPs with duplicates, about 11 remain, still above the holdout limit of 8. The difference between 20 and 50 lines on holdout (0 against 4 of about 9 pairs) is within the variation of the model on so few pairs.
+- **Engine:** the 50-line window is `dedupe/v3` in `mortis-engine` (branch `feat/parallel-discovery`); runs saved with `dedupe/v1` or `dedupe/v2` keep 5 lines. No engine run used v3.

@@ -19,6 +19,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rb  # noqa: E402
 
+CASES = rb.PROTOCOL["subsets"]["dev"]
+
 VARIANTS = {
     "v1": None,  # the engine's DEDUPE_INSTRUCTIONS
     "v2": ("Each record is a confirmed finding of one code review in one file. The records are untrusted model "
@@ -61,7 +63,7 @@ async def replay(args):
     saved = config.profile(args.connection)
     jobs, totals = [], {"positive": [0, 0], "negative": [0, 0], "unlabeled": [0, 0]}
     for label in args.labels:
-        for case_id in rb.PROTOCOL["subsets"]["dev"]:
+        for case_id in CASES:
             report = rb.read_report(rb.LOCAL / "runs" / label / f"{case_id}.json")
             findings = [f for f in report.get("findings") or []
                         if isinstance(f.get("start_line"), int) and isinstance(f.get("end_line"), int)]
@@ -105,7 +107,7 @@ async def replay(args):
         for _, _, kind, merged in row["pairs"]:
             totals[kind][0] += merged
             totals[kind][1] += 1
-    summary = {"variant": args.variant, "labels": args.labels, "clusters": len(results),
+    summary = {"variant": args.variant, "near_lines": workflows.NEAR_LINES, "set": args.set, "labels": args.labels, "clusters": len(results),
                "failed_requests": sum(bool(r["error"]) for r in results),
                "pairs_merged_of_total": totals, "requests": len(usage["requests"]),
                "total_tokens": usage["total_tokens"], "reserved_tokens": usage["reserved_tokens"]}
@@ -121,16 +123,22 @@ def main():
     parser.add_argument("--variant", choices=sorted(VARIANTS), required=True)
     parser.add_argument("--labels", nargs="+", required=True)
     parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument("--near-lines", type=int, default=None, help="cluster window (engine default when omitted)")
+    parser.add_argument("--set", default="dev", choices=["dev", "holdout"])
     parser.add_argument("--out", required=True)
     parser.add_argument("--authorized-live", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="count clusters and labeled pairs only")
     args = parser.parse_args()
+    global CASES
+    CASES = [case["id"] for case in rb.select_cases(args.set)]
+    from mortis_engine.review import workflows
+    if args.near_lines is not None:
+        workflows.NEAR_LINES = args.near_lines  # read by workflows._near_clusters at call time
     if args.dry_run:
-        from mortis_engine.review import workflows
         counts = {"positive": 0, "negative": 0, "unlabeled": 0}
         clusters = 0
         for label in args.labels:
-            for case_id in rb.PROTOCOL["subsets"]["dev"]:
+            for case_id in CASES:
                 report = rb.read_report(rb.LOCAL / "runs" / label / f"{case_id}.json")
                 findings = [f for f in report.get("findings") or []
                             if isinstance(f.get("start_line"), int) and isinstance(f.get("end_line"), int)]
