@@ -150,6 +150,33 @@ class ArmTest(unittest.TestCase):
         self.assertEqual(added, 1)
         self.assertEqual(merged["u2"], {"status": "failed", "error": "x"})
 
+    def test_test_look_arm_is_the_only_discovery_look(self):
+        arm = rb.arm_config("test-look")
+        self.assertEqual(arm["flags"], ["--second-pass=off"])
+        self.assertEqual(rb.arm_env(arm, CASE), {"RB_REVIEW_OVERRIDES": '{"context_package": true}',
+                                                  "RB_PROMPT_VARIANT": "T"})
+
+    def test_test_look_rewrites_each_batch_and_skips_failed_ones(self):
+        import json
+        import types
+
+        import prompt_variants as v
+
+        class Request(types.SimpleNamespace):
+            def model_copy(self, update):
+                return Request(**{**vars(self), **update})
+
+        message = lambda role, content: types.SimpleNamespace(role=role, content=content)  # noqa: E731
+        payload = {"task_key": "t", "remaining_source_rounds": 4, "assigned_units": []}
+        ok = types.SimpleNamespace(error=None, options={"effort": "high"}, request=Request(
+            instructions="Base.", effort="high", messages=[message("user", json.dumps(payload))]))
+        failed = types.SimpleNamespace(error="x", options={"effort": "high"}, request=None)
+        v.test_look([ok, failed], message)
+        self.assertTrue(ok.request.instructions.startswith("Base. This is a specialist discovery request"))
+        self.assertEqual(json.loads(ok.request.messages[0].content)["remaining_source_rounds"], 1)
+        self.assertEqual((ok.options["effort"], ok.request.effort), ("low", "high"))
+        self.assertEqual(failed.options, {"effort": "high"})
+
     def test_pr_text_arm_sets_a_bounded_background(self):
         texts = {CASE["id"]: {"title": "Fix cache", "body": "x" * 30000}}
         overrides = rb.arm_overrides({"pr_text": True, "overrides": {"review_sensitivity": "broad"}}, CASE, texts)

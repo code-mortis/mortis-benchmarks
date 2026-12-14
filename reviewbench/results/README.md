@@ -347,3 +347,29 @@ File: `reviewbench-2026-12-14-holdout-7997887-parallel-context.json`. Comparator
 
 - **Result:** no window merged a pair of different defects (0 of 116 negative pairs). The 50-line window merged the most known duplicates (6 of 13). If its 4 holdout merges remove 4 of the 15 golden TPs with duplicates, about 11 remain, still above the holdout limit of 8. The difference between 20 and 50 lines on holdout (0 against 4 of about 9 pairs) is within the variation of the model on so few pairs.
 - **Engine:** the 50-line window is `dedupe/v3` in `mortis-engine` (branch `feat/parallel-discovery`); runs saved with `dedupe/v1` or `dedupe/v2` keep 5 lines. No engine run used v3.
+
+## Dev set, test-coverage look alone, exploratory run (2026-12-14)
+
+File: `reviewbench-2026-12-14-dev-8bcc5da-test-look-a.json`. Candidate-level judge output: `.local/reviewbench/scoring/dev-8bcc5da-test-look-a-all-candidates` (local).
+
+- **Evidence:** one live engine run with an unreleased wheel, live LLM judge on the published findings and on every assessed candidate (`adapt --all-candidates`), offline ReviewBench judging CLI. Not a leaderboard entry. One exploratory run.
+- **Question:** an offline analysis of the 46 class-A golden TPs in `never_found` (`latency_targets.json`) found that missing tests for new behavior are the largest group that discovery never nominates in 42 judged dev runs. Does a discovery look that only checks test coverage find them, with precision?
+- **Rule, set before the run** (`arms_note_2026_12_14`): the arm goes on to an Engine implementation and a confirmation only when the all-candidates file covers at least 3 of the 12 dev testing golden TPs that `parallel-context` a, b and c do not cover (at least 2 of them among the 9 covered at most once in 42 runs), its micro grounded precision is at or above 70%, the published findings cover at least 2 of the 12, and known tokens are at most 3M.
+- **Engine:** wheel from `mortis-engine` commit `8bcc5da` (main: `independent/v1`, context package, `dedupe/v3`). Arm `test-look`: prompt variant T, `--second-pass=off`, `context_package = true`. The only discovery look of each batch is a test-coverage look: list the behavior the change adds, report only behavior with no test that can fail for it, at most 4 findings, one evidence round, request effort high. Assessment unchanged. Connection `opencode-go-2`, muse judge.
+
+| Result | Published findings | All candidates |
+| --- | ---: | ---: |
+| Findings judged | 32 | 41 |
+| Grounded precision (matched TP / matched TP + FP) | 85.7% (6 / 7) | 90.0% (9 / 10) |
+| Golden TPs covered | 8 | 12 |
+| Of the 12 targets | 3 | 6 |
+| Of the 9 rare targets | 2 | 5 |
+| Golden TPs that neither `parallel-context` b nor c covers | 4 | 7 |
+| `never_found` (of 64) / `sometimes_found` (of 39) | 3 / 2 | 7 / 2 |
+
+- **Result: passes the rule.** 6 of the 12 targets at candidate level (5 of the 9 rare ones), 90% candidate precision, 3 targets published, 2.39M known tokens. Matched candidates were read against the golden text: all six describe the same missing test.
+- **Assessment loses half of the targets:** 3 of the 6 (Marvell-Consulting 5 and 6, PierreJanineh 9) were rejected because the code under test behaves correctly ("current handlers.ts does exactly that"). Assessment judged a missing-test claim as a runtime-defect claim. The confirmation needs an assessment rule for test-coverage candidates, or the gain stays at the candidate level.
+- **Cost and time:** 2.39M known tokens, no unknown consumption, no failed file. Median case 280 s; median discovery span 128 s, assessment 116 s. 12 cases in about 26 minutes, two at a time.
+- **Unlisted issues:** the judge rates 25 of the 32 published findings as true issues that the golden set does not list (`novel_tp`). They count neither way in grounded precision.
+- **Judge incident:** the first two judge attempts failed on every PR with findings (`matcher returned invalid JSON response`). A one-request probe showed the provider answer `401 Invalid credential`: `judge-config-opencode` reads `OPENCODE_API_KEY`, which was not set. The judge then ran with the key of `opencode-key-2.env` loaded into its process; the engine reports were not changed.
+- **Limits:** one run and one judge pass. Only the test look ran, so the overlap with a full review and the duplicates against the general looks are not measured. 12 targets on 12 PRs.

@@ -26,6 +26,10 @@ L (lenses): each discovery batch gets one parallel specialist request with three
            inconsistent contracts, state and lifecycle, failure paths), one evidence round and at most 4 findings.
            Its new candidates join the batch's units before assessment. Runs at the same time as discovery.
 
+T (test look): every discovery request becomes a specialist test-coverage look: it lists the behavior the change adds
+           and reports only that behavior with no test that can fail for it, at most 4 findings, one evidence round.
+           Used with --second-pass=off, so it is the only discovery look; assessment is unchanged.
+
 C (cache): assessment only, no prompt text change. The assessment message puts the diff and the sources before the
            candidate and its review context, and every candidate of one file uses the same provider session. The
            Engine assesses the candidates of one file in sequence, so a later candidate can read the file from the
@@ -115,7 +119,19 @@ LENS = (" This is a parallel specialist discovery request, not the general revie
         "are swallowed or reported as success, and partial failure. Report at most 4 findings, the most important "
         "first. An empty result is valid. Keep the original scope and evidence requirements.")
 
-VARIANTS = ("W", "H", "R", "L", "S", "F", "D", "C")
+TEST_LOOK = (" This is a specialist discovery request for test coverage, not the general review. First list the "
+             "behavior that the change adds or changes in the assigned units: new branches and conditions, error and "
+             "null paths, limits and clamps, flags and options, and new or changed response fields. Then check the "
+             "tests in the assigned units, context_package and supporting source. Report a finding only when such "
+             "behavior has no test that exercises it although the project tests comparable behavior or the change "
+             "adds tests, or when a changed test cannot fail for the defect it targets, for example because it only "
+             "covers the trivial case. Anchor each finding at the lines of the untested behavior in its assigned "
+             "unit; anchor it in a test only when the defect is in that test. Do not report runtime defects, style "
+             "or documentation in this request. Report at most 4 findings, the most important first. An empty result "
+             "is valid. Keep the original scope and evidence requirements.")
+TEST_LOOK_ROUNDS = 1
+
+VARIANTS = ("W", "H", "R", "L", "S", "F", "D", "C", "T")
 DIFF_TITLE = "\n\nSubsequent Git diff\n\n"
 
 
@@ -143,6 +159,24 @@ def lens_batches(engine, prepared):
         copies.append(replace(batch, key=key, units=units, request=request, options={**batch.options, "effort": "low"},
                               affected_sites={k + LENS_KEY: v for k, v in batch.affected_sites.items()}))
     return copies
+
+
+def test_look(prepared, message_type):
+    """Turn each prepared discovery batch into the test look in place: its instructions and one evidence round."""
+    import json
+
+    for batch in prepared:
+        if batch.error or batch.request is None:
+            continue
+        payload = json.loads(batch.request.messages[0].content)
+        if "remaining_source_rounds" in payload:
+            payload["remaining_source_rounds"] = TEST_LOOK_ROUNDS
+        batch.request = batch.request.model_copy(update={
+            "messages": [message_type(role="user", content=json.dumps(payload, ensure_ascii=False))],
+            "instructions": batch.request.instructions + TEST_LOOK})
+        # The request keeps its own effort; the batch effort sets the engine's round limit (execution.py).
+        batch.options = {**batch.options, "effort": "low"}
+    return prepared
 
 
 def light_schema(task_key, units, **_):
@@ -304,6 +338,13 @@ def apply(variant):
             return prepared
 
         planning.plan_review, engine.prepare_batches = split_plan, prepare_with_files
+        return
+    if variant == "T":  # the only discovery look is the test look; run with --second-pass=off
+        from mortis_engine.schemas import Message
+
+        prepare = engine.prepare_batches
+        assert engine.ROUNDS["low"] == TEST_LOOK_ROUNDS, "the Engine round limits changed"
+        engine.prepare_batches = lambda *args, **kwargs: test_look(prepare(*args, **kwargs), Message)
         return
     if variant == "R":  # assessment prompt only
         assessment.INSTRUCTIONS = _swap(assessment.INSTRUCTIONS, CONFIRM, CONFIRM_R)
