@@ -310,3 +310,24 @@ Files: `reviewbench-2026-12-13-dev-0c32d56-parallel-context-b.json` and `-c.json
 - **Lost golden TPs, traced:** b lost 1 and c lost 3 and gained 1. Two of c's losses (golden 13 and 17 of `mheuss_chronicle_14`, two golden entries for the same fixed `/tmp/chronicle-test-dummy` path) follow a correct merge: the kept finding is the broader report of the same defect (lines 186–210) and the judge matched only the narrower one (187–191). The other two losses involve no merged finding; they are variation between judge passes. A manual reading of 8 unlabelled v2 merges found 6 clear duplicates and 2 related issues on the same lines.
 - **Engine:** v2 is `dedupe/v2` in `mortis-engine` commit `7997887`; runs saved with `dedupe/v1` keep the v1 instruction.
 - **Recall:** with v2 the mean of b and c is 42.5 golden TPs against 40.5 for the sequential second pass: the same quality, about 33% faster, about 25% more tokens.
+
+## Holdout set, parallel second look and context package (2026-12-13 to 14)
+
+File: `reviewbench-2026-12-14-holdout-7997887-parallel-context.json`. Comparator judged again with the muse judge: `.local/reviewbench/scoring/holdout-0.1.14-second-pass-muse` (local).
+
+- **Evidence:** one live engine run with an unreleased wheel, live LLM judge, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Rule, set before the run** (`arms_note_2026_12_13c`): passes when golden TPs are at least the comparator's minus 10, micro grounded precision is at or above 70%, and at most 8 golden TPs are covered by more than one finding.
+- **Engine:** wheel from `mortis-engine` commit `7997887` (branch `feat/parallel-discovery`), arm `parallel-context`, the protocol flags, connection `opencode-go-2`, muse judge. Comparator: `holdout-0.1.14-second-pass` (engine 0.1.14, sequential second pass), the only holdout run with the second pass. The engine generations differ: the comparator is a quality floor, not a clean A/B, and times are not comparable.
+
+| Run | Findings judged | Grounded precision | Grounded recall | Golden TPs found (of 216) | Golden TPs with duplicate findings | Median case wall time | Known tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.1.14 second pass, Sonnet judge (2026-12-06) | 154 | 86.8% | 23.6% | 51 | 4 | 1073 s | 28.15M |
+| 0.1.14 second pass, muse judge | 154 | 84.3% | 22.7% | 49 | 1 | 1073 s | 28.15M |
+| parallel-context | 557 | 82.8% | 41.7% | 90 | 15 | 1910 s | 31.44M (303 requests unknown) |
+
+- **Result: not passed by the rule.** Golden TPs (90 against a floor of 39) and precision (82.8%) pass; duplicates fail: 15 golden TPs are covered by more than one finding, above the limit of 8. Without the case hit by the provider outage (`simnaut_emdash_2`), 88 golden TPs and 14 duplicates.
+- **Duplicates:** `dedupe/v2` merged 169 duplicate findings across the 13 PRs. Of the 15 remaining golden TPs with duplicates, 8 are two findings in one file more than 5 lines apart, which the merge never compares, and 7 are within 5 lines.
+- **Recall:** 90 against 49 golden TPs with the same judge. Part of this is the engine generation (0.1.14 reviewed fewer files and nominated far fewer candidates: 87 against 233 in the largest PR), so the gain is not attributed to the design.
+- **Provider outage:** from 01:06 on 2026-12-14, `opencode-go` answered HTTP 503. Twelve PRs had finished without a 503. In `simnaut_emdash_2` (375 files, 484 candidates) 287 of 959 requests failed with 503, 41 duplicate merges failed, and the summary failed. The protocol allows no selective rerun of a case that failed after its first request, so the case is counted as it is. The judge failed on every PR while the outage lasted and passed on the ninth attempt at 08:18.
+- **Time and size:** the median case took 1910 s against 1073 s for the comparator, with a different engine and a slower provider (10.9 s per 1,000 output tokens today, against 7.7–10.5 in earlier saved runs). In the 375-file PR the two looks produced 484 candidates, and assessment at `concurrency = 4` took most of 3 h 20 min.
+- **Limits:** one run and one judge pass; the comparator is a different engine generation.
