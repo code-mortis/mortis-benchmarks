@@ -403,3 +403,61 @@ File: `reviewbench-2026-12-14-dev-ea185a3-parallel-tests-a.json`. Candidate-leve
 - **node-postgres:** all 6 first looks failed with `first_look_timeout`. One first-look round stalled for exactly 300 s while it was the only request in flight, with no queue wait; the second look covered all 6 files. The comparators had no first-look error on this case.
 - **Judge incident:** the all-candidates judge failed once on CrabTrap (`Failed to parse classifier response as JSON`); the retry resumed from the checkpoint and judged only that PR.
 - **Limits:** one run. Latency estimates assume the removed work frees time in proportion to the measured assessment parallelism.
+
+## Dev set, test-look/v2, confirmation runs (2026-12-14 to 15)
+
+Files: `reviewbench-2026-12-14-dev-9b8ef75-parallel-tests-a.json`, `reviewbench-2026-12-15-dev-9b8ef75-parallel-tests-b.json`. Candidate-level judge output: `.local/reviewbench/scoring/dev-9b8ef75-parallel-tests-{a,b}-all-candidates` (local).
+
+- **Evidence:** two live engine runs with an unreleased wheel, live LLM judge on the published findings and on every assessed candidate, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Rule, set before the runs** (`arms_note_2026_12_14c`): per run, at least 38 golden TPs, micro grounded precision at or above 0.70, at most 5 golden TPs covered by more than one finding, median case wall time at most 800 s (set by the user after seeing `dev-ea185a3-parallel-tests-a`), and at most 30% of test-coverage candidates needing more than one assessment round; mean of the two runs, at least 9 testing golden TPs and at least 4 of the 12 targets published. Run `-b` only after run `-a` met every per-run condition.
+- **Engine:** wheel from `mortis-engine` commit `9b8ef75` on `feat/test-look` (`test-look/v2`: the first assessment round of a test-coverage candidate also gets up to 4 files, at most 256 KiB, that it cites at the head revision). Arm `parallel-tests`. Connection `opencode-go-2`, muse judge.
+
+| Result | `parallel-context` b | `parallel-context` c | v2 a | v2 b |
+| --- | ---: | ---: | ---: | ---: |
+| Golden TPs covered (of 126) | 46 | 42 | 45 | 47 |
+| Micro grounded precision | 75.9% | 72.9% | 80.4% | 78.4% |
+| Golden TPs covered by more than one finding | 7 | 9 | 5 | 0 |
+| Median case wall time | 668 s | 660 s | 729 s | 761 s |
+| Test-coverage candidates with more than one assessment round | — | — | 7 of 33 (21%) | **12 of 36 (33%)** |
+| Testing golden TPs covered | 7 | 8 | 12 | 14 |
+| Targets of `arms_note_2026_12_14` published (of 12) | 0 | 0 | 5 | 7 |
+| Core recall (of 74) | 32 | 28 | 28 | 26 |
+| `never_found` (of 64) / `sometimes_found` (of 39) | 7 / 17 | 5 / 15 | 7 / 15 | 8 / 17 |
+| Known tokens | 10.90M | 9.68M | 12.96M | 12.58M |
+
+- **Result: not confirmed under the rule.** Run `-b` has 12 of 36 test-coverage candidates (33%) with more than one assessment round, above the 30% limit. Every other per-run condition holds in both runs, and the means (13 testing golden TPs, 6 targets) pass. The failed condition is the mechanism check, not a quality or latency outcome.
+- **Why rounds remain:** in the run history, no extra round asked again for a file the candidate cites; the preload works as built. The remaining rounds asked for other test files (8 in `-a`, 13 in `-b`) and source files (2 and 2).
+- **All candidates:** `-a` 51 golden TPs, 79.0%, 13 testing; `-b` 58 golden TPs, 74.6%, 16 testing, 7 targets.
+- **Test-coverage verdicts:** `-a` 31 confirmed, 1 rejected, 1 without verdict; `-b` 34 confirmed, 2 rejected.
+- **Slow cases:** node-postgres (1548 and 1752 s) and chronicle (1918 and 1743 s) make more discovery requests (invalid results and output-limit splits) and more assessment requests than in the comparators, which already vary (1124 to 1686 s and 1220 to 1553 s). No transport timeout, rate limit or unknown consumption in either run.
+- **Cost:** 12.96M and 12.58M known tokens, above the 10M to 12M estimate; preloaded files stay in every assessment request of their candidate.
+- **Judge incidents:** the all-candidates judge of `-a` needed three attempts (classifier JSON parse failures), each resumed from the checkpoint.
+
+## Holdout set, test-look/v2, declared deviation (2026-12-15)
+
+Run label `holdout-9b8ef75-parallel-tests`. Judge checkpoint for 12 of 13 PRs: `.local/reviewbench/scoring/holdout-9b8ef75-parallel-tests/results.checkpoint.json` (local). No results file: the judge did not finish `simnaut_emdash_2`.
+
+- **Evidence:** one live engine run with an unreleased wheel and a live LLM judge on the published findings, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Rule, set before the run** (`arms_note_2026_12_15`): a declared deviation from `arms_note_2026_12_14c`, which did not confirm on dev. Passes when golden TPs are at least 80, micro grounded precision is at or above 0.70, golden TPs covered by more than one finding are at most 15, and at least 4 testing golden TPs are covered. A pass would have been a holdout pass after a dev deviation, not a confirmation of the arm.
+- **Engine:** wheel from `mortis-engine` commit `9b8ef75`, arm `parallel-tests`, connection `opencode-go-2`, muse judge. Comparator: `holdout-7997887-parallel-context`.
+
+| Result (12 judged PRs, `simnaut_emdash_2` excluded) | `parallel-context` | v2 |
+| --- | ---: | ---: |
+| Golden TPs covered (of 210) | 88 | 86 |
+| Micro grounded precision | 85.1% | 87.1% |
+| Golden TPs covered by more than one finding | 14 | **18** |
+| Testing golden TPs covered (of 12) | 1 | **3** |
+
+| Run (13 PRs) | `parallel-context` | v2 |
+| --- | ---: | ---: |
+| Median case wall time | 1909 s | 1957 s |
+| Sum of case wall time | 9.6 h | 12.3 h |
+| Candidates | 1223 | 1394 |
+| Test-coverage candidates with more than one assessment round | — | 40 of 90 (44%) |
+| Known tokens | 52.8M (303 requests with unknown consumption) | 78.2M (9) |
+
+- **Result: not passed.** Duplicates (18 against at most 15) and testing golden TPs (3 against at least 4) fail on the 12 judged PRs. Neither can change with `simnaut_emdash_2`: judging more findings cannot lower the duplicate count, and its 6 golden TPs include no testing finding. Golden TPs and precision pass. The dev testing gain (mean 13 against 7 to 8) does not carry over to holdout.
+- **Judge incident:** the judge failed three times on `simnaut_emdash_2` (310 published findings) with `Failed to parse classifier response as JSON`, after 116, 38 and 0 findings; the checkpoint keeps finished PRs but restarts a failed PR from its first finding. The judge was stopped once the verdict was fixed; the all-candidates file was not judged.
+- **Cost:** 78.2M known tokens against an estimate of 35M to 40M; the estimate was wrong before the run, since the comparator already had 52.8M known tokens. `simnaut_emdash_2` used 43.4M (622 candidates, 1060 assessment requests); the comparator's 21.3M for that PR is a lower bound because of the provider outage recorded above. The other 12 PRs used 34.5M against 31.1M.
+- **Exit codes:** 9 PRs exited 2. Four (`LANdalf`, `Mcp-Docker`, `pika`, `wirechat`) are fully covered and exit 2 only for uncertain verdicts; `Mcp-Docker` exited 0 in the comparator. Five are not fully covered, as in the comparator, with 73 file errors against 26: 19 `second_pass_invalid_result`, 17 `test_look_output_limit`, 13 `first_look_invalid_result`, 9 `first_look_timeout`, 9 first-look and 5 test-look provider HTTP errors, and others.
+- **Decision:** test-look/v2 is recorded as not passed on holdout. `feat/test-look` in `mortis-engine` is not merged.
