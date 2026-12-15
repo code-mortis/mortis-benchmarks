@@ -373,3 +373,33 @@ File: `reviewbench-2026-12-14-dev-8bcc5da-test-look-a.json`. Candidate-level jud
 - **Unlisted issues:** the judge rates 25 of the 32 published findings as true issues that the golden set does not list (`novel_tp`). They count neither way in grounded precision.
 - **Judge incident:** the first two judge attempts failed on every PR with findings (`matcher returned invalid JSON response`). A one-request probe showed the provider answer `401 Invalid credential`: `judge-config-opencode` reads `OPENCODE_API_KEY`, which was not set. The judge then ran with the key of `opencode-key-2.env` loaded into its process; the engine reports were not changed.
 - **Limits:** one run and one judge pass. Only the test look ran, so the overlap with a full review and the duplicates against the general looks are not measured. 12 targets on 12 PRs.
+
+## Dev set, parallel second look with the test-coverage look, first confirmation run (2026-12-14)
+
+File: `reviewbench-2026-12-14-dev-ea185a3-parallel-tests-a.json`. Candidate-level judge output: `.local/reviewbench/scoring/dev-ea185a3-parallel-tests-a-all-candidates` (local).
+
+- **Evidence:** one live engine run with an unreleased wheel, live LLM judge on the published findings and on every assessed candidate, offline ReviewBench judging CLI. Not a leaderboard entry.
+- **Rule, set before the run** (`arms_note_2026_12_14b`): confirmed on dev when each of two runs finds at least 38 golden TPs, micro grounded precision is at or above 0.70, at most 5 golden TPs are covered by more than one finding and the median case wall time is at most 750 s, and the mean of the two runs covers at least 9 testing golden TPs and at least 4 of the 12 targets of `arms_note_2026_12_14`.
+- **Engine:** wheel from `mortis-engine` commit `ea185a3` on `feat/test-look` (`test-look/v1`). Arm `parallel-tests`: `--second-pass=parallel`, `--test-look`, `context_package = true`. Connection `opencode-go-2`, muse judge.
+
+| Result | `parallel-context` b | `parallel-context` c | `parallel-tests` a |
+| --- | ---: | ---: | ---: |
+| Golden TPs covered (of 126) | 46 | 42 | 46 |
+| Micro grounded precision | 75.9% | 72.9% | 77.4% |
+| Golden TPs covered by more than one finding | 7 | 9 | 5 |
+| Testing golden TPs covered | 7 | 8 | 14 |
+| Targets of `arms_note_2026_12_14` published (of 12) | 0 | 0 | 6 |
+| Core recall (correctness, reliability, security, performance; of 74) | 32 | 28 | 25 |
+| `never_found` (of 64) / `sometimes_found` (of 39) | 7 / 17 | 5 / 15 | 9 / 14 |
+| Median case wall time | 668 s | 660 s | **859 s** |
+| Known tokens | 10.90M | 9.68M | 10.43M |
+
+- **Result: the dev confirmation cannot pass.** The median case wall time is 859 s against the 750 s limit, and the rule requires every condition in each run. The second run (`-b`) was not started. All quality conditions hold in this run.
+- **Correction to the rule's comparator:** `arms_note_2026_12_14b` gives 7 and 5 testing golden TPs for b and c; recounted from the golden files, c covers 8.
+- **All candidates:** 53 golden TPs, 75.4% precision, 15 testing golden TPs, the same 6 targets.
+- **Test-coverage findings:** 32 published; the judge rates 5 as matched TPs, 25 as unlisted true issues, 2 as unlisted false positives and none as matched FPs (mapped by report order).
+- **Core recall:** 25 of 74 against 32 and 28. Only 3 core golden TPs that both b and c cover are missing here, and this run covers 2 that neither covers; within the known run-to-run noise, but not measured with a second run.
+- **Where the time goes:** first looks end at the same median time (309 s against 315 and 323 s), queue waits are near zero and provider output speed is the same (92 against 99 and 93 tokens per second in assessment). The assessment span rises from about 277 s to 410 s. In the run history, 37 of the 75 assessment rounds of the 39 test-coverage candidates ended without a verdict and asked for 39 test files and 11 source files; all 26 candidates that cite a test file in their evidence needed a second round, because the first round supplies only the anchored source file. Removing those extra rounds is estimated at about 788 s median; removing all test-coverage assessment at about 753 s. The remaining discovery delay (median end 408 s against 371 and 357 s) is not explained.
+- **node-postgres:** all 6 first looks failed with `first_look_timeout`. One first-look round stalled for exactly 300 s while it was the only request in flight, with no queue wait; the second look covered all 6 files. The comparators had no first-look error on this case.
+- **Judge incident:** the all-candidates judge failed once on CrabTrap (`Failed to parse classifier response as JSON`); the retry resumed from the checkpoint and judged only that PR.
+- **Limits:** one run. Latency estimates assume the removed work frees time in proportion to the measured assessment parallelism.
